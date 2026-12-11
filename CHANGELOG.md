@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- ENTSO-e: "Price now" showed the day's average price (the state of ENTSO-e's
+  average-price sensor, the only one carrying the hourly prices). It now shows the price for
+  the current hour from that list. The docs say which ENTSO-e sensor to pick (#6).
+
 ## [0.3.1] - 2026-12-04
 
 ### Fixed

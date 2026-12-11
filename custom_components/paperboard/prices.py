@@ -111,6 +111,9 @@ def from_state(state: dict[str, Any] | None, now: dt.datetime) -> PriceSeries:
     elif isinstance(attrs.get("prices_today"), list) or isinstance(attrs.get("prices"), list):
         for key in ("prices_today", "prices_tomorrow", "prices"):
             points += _from_dicts(attrs.get(key), "time", None, "price", scale)
+        # ENTSO-e puts the list only on its average-price sensor, whose state is the day's
+        # mean: the price now is the point that covers now (issue #6).
+        current = next((p.value for p in points if p.start <= now < p.end), current)
     dedup = {p.start: p for p in points}
     return PriceSeries(points=tuple(sorted(dedup.values(), key=lambda p: p.start)), unit=unit,
                        includes_fees=True if nordpool_like else None,
