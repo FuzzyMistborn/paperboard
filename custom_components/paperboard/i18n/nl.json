@@ -1,0 +1,206 @@
+{
+  "language": {
+    "name": "Nederlands"
+  },
+  "date": {
+    "weekday": [
+      "Maandag",
+      "Dinsdag",
+      "Woensdag",
+      "Donderdag",
+      "Vrijdag",
+      "Zaterdag",
+      "Zondag"
+    ],
+    "weekday_abbr": [
+      "Ma",
+      "Di",
+      "Wo",
+      "Do",
+      "Vr",
+      "Za",
+      "Zo"
+    ],
+    "weekday_abbr_lower": [
+      "ma",
+      "di",
+      "wo",
+      "do",
+      "vr",
+      "za",
+      "zo"
+    ],
+    "month": [
+      "Januari",
+      "Februari",
+      "Maart",
+      "April",
+      "Mei",
+      "Juni",
+      "Juli",
+      "Augustus",
+      "September",
+      "Oktober",
+      "November",
+      "December"
+    ],
+    "today": "Vandaag",
+    "tomorrow": "Morgen",
+    "tomorrow_hh": "MORGEN {hh}",
+    "tomorrow_07": "Morgen 7:00",
+    "tomorrow_07_short": "Morgen 7u",
+    "week": "week",
+    "week_short": "wk"
+  },
+  "agenda": {
+    "none": "Geen afspraken",
+    "title": "KALENDER",
+    "all_day": "hele dag"
+  },
+  "holiday": {
+    "Father's Day": "Vaderdag",
+    "Mother's Day": "Moederdag",
+    "Christmas Eve": "Kerstavond",
+    "Christmas Day": "Kerstmis",
+    "New Year's Eve": "Oudejaarsavond",
+    "New Year's Day": "Nieuwjaarsdag",
+    "Midsummer Eve": "Midzomeravond",
+    "Midsummer Day": "Midzomerdag",
+    "Easter Sunday": "Eerste Paasdag",
+    "Good Friday": "Goede Vrijdag",
+    "National Day of Sweden": "Nationale feestdag van Zweden",
+    "All Saints' Day": "Allerheiligen"
+  },
+  "weather": {
+    "condition": {
+      "clear-night": "Helder",
+      "cloudy": "Bewolkt",
+      "fog": "Mist",
+      "hail": "Hagel",
+      "lightning": "Onweer",
+      "lightning-rainy": "Onweer, regen",
+      "partlycloudy": "Plaatselijk bewolkt",
+      "pouring": "Stortregen",
+      "rainy": "Regen",
+      "snowy": "Sneeuw",
+      "snowy-rainy": "Natte sneeuw",
+      "sunny": "Zonnig",
+      "windy": "Winderig",
+      "windy-variant": "Winderig",
+      "exceptional": "Uitzonderlijk"
+    },
+    "prose": {
+      "condition": {
+        "cloudy": "Grijs",
+        "partlycloudy": "Plaatselijk bewolkt",
+        "sunny": "Zonnig",
+        "clear-night": "Helder",
+        "rainy": "Regenachtig",
+        "pouring": "Stortregen",
+        "snowy": "Sneeuw",
+        "snowy-rainy": "Natte sneeuw",
+        "fog": "Mistig",
+        "windy": "Winderig",
+        "lightning": "Onweer",
+        "lightning-rainy": "Onweer en regen"
+      },
+      "dry": "droog",
+      "rain": "{mm} mm regen",
+      "degrees": "{lo} tot {hi} graden",
+      "join": "{a} en {b}"
+    },
+    "low": "laag",
+    "dry_day": "droog"
+  },
+  "now": {
+    "now": "nu",
+    "humidity": "Luchtvochtigheid",
+    "wind": "Wind",
+    "pressure": "Luchtdruk",
+    "dew": "Dauwpunt",
+    "updated": "bijgewerkt",
+    "stale": "VEROUDERD BEELD",
+    "battery": "batterij"
+  },
+  "now_rows": {
+    "indoor": "BINNEN",
+    "feels_like": "Gevoelstemperatuur",
+    "humidity": "Luchtvochtigheid",
+    "wind": "Wind",
+    "dew_point": "Dauwpunt",
+    "pressure": "Luchtdruk",
+    "rain_today": "Regen vandaag"
+  },
+  "footer": {
+    "inside": "Binnen: "
+  },
+  "energy": {
+    "price_now": "Prijs nu",
+    "solar_expected_today": "Zonne-energie verwacht vandaag",
+    "solar_now": "Zonne-energie nu",
+    "house_now": "Huis nu",
+    "house_today": "Huis vandaag",
+    "grid_now": "Elektriciteitsnet nu",
+    "battery": "Thuisbatterij",
+    "title": "ENERGIE"
+  },
+  "flow": {
+    "sun": "ZONNE-ENERGIE",
+    "grid": "ELEKTRICITEITSNET",
+    "battery": "THUISBATTERIJ",
+    "title": "NU · kW"
+  },
+  "chart": {
+    "tomorrow_prices": "prijzen morgen",
+    "tomorrow_due": "verwacht ~{om}",
+    "solar_caption": "verwacht vandaag {total}",
+    "solar_left": " · {left} te gaan",
+    "price": "PRIJS",
+    "solar": "ZONNE-ENERGIE",
+    "now": "nu",
+    "sunset": "zonsondergang",
+    "sunrise": "zonsopkomst"
+  },
+  "sky": {
+    "sun": "ZON",
+    "moon": "MAAN",
+    "new": "nieuwe maan",
+    "full": "volle maan"
+  },
+  "hourly": {
+    "time": "TIJD",
+    "temp": "TEMP",
+    "rain": "REGEN",
+    "wind": "WIND",
+    "price": "Prijs EUR/kWh",
+    "now": "Nu"
+  },
+  "layout": {
+    "tidslinjen": "Tijdslijn",
+    "tidningen": "Krant",
+    "bento": "Bento",
+    "tavlan": "Bord",
+    "trmnl": "TRMNL",
+    "almanackan": "Almanak",
+    "energi": "Energie"
+  },
+  "section": {
+    "weather": "Weer",
+    "power_and_sun": "Energie & zon",
+    "home": "Thuis",
+    "home_caps": "THUIS",
+    "indoor_caps": "BINNEN"
+  },
+  "ui": {
+    "bundled": "meegeleverd",
+    "own_layout": "jouw lay-outbestand",
+    "own_schedule": "jouw planningsbestand"
+  },
+  "energy_short": {
+    "solar_expected_today": "Zon vandaag"
+  },
+  "now_grid": {
+    "rain_today": "Regen",
+    "tomorrow_07": "Morgen 07"
+  }
+}
