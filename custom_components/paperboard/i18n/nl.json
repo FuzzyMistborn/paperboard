@@ -152,14 +152,19 @@
   },
   "chart": {
     "tomorrow_prices": "prijzen morgen",
-    "tomorrow_due": "verwacht ~{om}",
+    "tomorrow_due": "verwacht ~{at}",
     "solar_caption": "verwacht vandaag {total}",
     "solar_left": " · {left} te gaan",
     "price": "PRIJS",
     "solar": "ZONNE-ENERGIE",
     "now": "nu",
     "sunset": "zonsondergang",
-    "sunrise": "zonsopkomst"
+    "sunrise": "zonsopkomst",
+    "temperature": "TEMP",
+    "temperature_caption": "{low} tot {high}",
+    "precipitation": "REGEN",
+    "precipitation_caption": "{total} in totaal",
+    "no_rain": "geen regen verwacht"
   },
   "sky": {
     "sun": "ZON",
@@ -172,7 +177,7 @@
     "temp": "TEMP",
     "rain": "REGEN",
     "wind": "WIND",
-    "price": "Prijs EUR/kWh",
+    "price": "PRIJS /KWH",
     "now": "Nu"
   },
   "layout": {
@@ -186,6 +191,7 @@
   },
   "section": {
     "weather": "Weer",
+    "forecast": "Verwachting",
     "power_and_sun": "Energie & zon",
     "home": "Thuis",
     "home_caps": "THUIS",
