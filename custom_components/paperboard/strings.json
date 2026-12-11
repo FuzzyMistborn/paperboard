@@ -131,7 +131,7 @@
     "profile": {
       "options": {
         "auto": "Automatic (from the device)",
-        "amazon_kindle_5": "Amazon Kindle 5 (600×800, 8-bit)",
+        "amazon_kindle_5": "Amazon Kindle 5 (800×600, 8-bit)",
         "amazon_kindle_2024": "Amazon Kindle 2024 (1400×840, 8-bit)",
         "amazon_kindle_7": "Amazon Kindle 7 (800×600, 8-bit)",
         "amazon_kindle_oasis_2": "Amazon Kindle Oasis 2 (1680×1264, 8-bit)",

@@ -9,6 +9,14 @@ All notable changes to this project are documented here. The format follows
 ### Added
 - Added an Amazon Kindle 5 panel preset and per-screen image rotation (0°, 90°, 180° or 270°).
 
+### Changed
+- The built-in 90° rotation of 15 panel presets is now applied to the image: Amazon Kindle
+  (7, 2024, Paperwhite 6th/7th gen and Signature 11th gen, Voyage, Oasis 2, Scribe), Kobo
+  Clara 2E, Onyx Boox (Go 7, Go 10.3 Lumi, Nova Air C, Poke 5), Nook Simple Touch and
+  Seeed E1004. Before, it was ignored and the docs said to rotate on the client. **If your
+  client rotates the image itself, set the screen's Image rotation to 270°** to get the
+  old orientation back.
+
 ### Fixed
 - ENTSO-e: "Price now" showed the day's average price (the state of ENTSO-e's
   average-price sensor, the only one carrying the hourly prices). It now shows the price for
