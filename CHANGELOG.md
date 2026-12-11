@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 - Added an Amazon Kindle 5 panel preset and per-screen image rotation (0°, 90°, 180° or 270°).
+- A `uv_index` row for the `now` and `now_grid` widgets: the weather entity's UV index. It is
+  not in the default rows, so a layout lists it in `rows` to show it.
 
 ### Changed
 - The built-in 90° rotation of 15 panel presets is now applied to the image: Amazon Kindle

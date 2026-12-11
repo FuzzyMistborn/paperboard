@@ -80,7 +80,7 @@ language for your own layouts (`title: {en: Weather, sv: Vädret}`, English as t
 | Type | Roles read | Key options |
 |---|---|---|
 | `header` | `calendars[]` (holiday names), `weather` (tomorrow 07) | `style: line \| masthead \| titlebar`, `title`, `show_week`, `show_flag`, `badge: tomorrow_07 \| none` |
-| `now` | `weather`, `outdoor_temp`, `indoor_temp`, `outdoor_humidity`, `wind`, `rain_today` | `rows: [feels_like, indoor, humidity, wind, dew_point, pressure, rain_today]` |
+| `now` | `weather`, `outdoor_temp`, `indoor_temp`, `outdoor_humidity`, `wind`, `rain_today` | `rows: [feels_like, indoor, humidity, wind, dew_point, pressure, uv_index, rain_today]` |
 | `timeline` | `price`, `solar_forecast`, `weather` (hourly temperature and precipitation), `chart_sensor` | `hours: 24`, `series: [solar_forecast, price, temperature, precipitation, history]` (stacked in this order, one shared x-axis, each with its own scale and unit), `fallback: [temperature, precipitation]` (drawn when none of `series` has data; `[]` = leave the area out), `past_hours: 0` (start the axis this many hours before now; for `history`), `cheapest_hours: 2`, `night: dots \| none` |
 | `hourly_table` | `weather`, `price` | `hours: 10`, `columns: [icon, temp, rain, wind, price]` |
 | `daily` | `weather` | `days: 6`, `warn_gust_ms: 14`, `warn_rain_mm: 10` (a day over a threshold is inverted, and only then shows wind/rain) |
