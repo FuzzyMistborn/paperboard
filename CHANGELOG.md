@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Added an Amazon Kindle 5 panel preset and per-screen image rotation (0°, 90°, 180° or 270°).
+
 ### Fixed
 - ENTSO-e: "Price now" showed the day's average price (the state of ENTSO-e's
   average-price sensor, the only one carrying the hourly prices). It now shows the price for
