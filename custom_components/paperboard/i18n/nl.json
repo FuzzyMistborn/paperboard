@@ -129,6 +129,7 @@
     "wind": "Wind",
     "dew_point": "Dauwpunt",
     "pressure": "Luchtdruk",
+    "uv_index": "UV-index",
     "rain_today": "Regen vandaag"
   },
   "footer": {
@@ -152,15 +153,15 @@
   },
   "chart": {
     "tomorrow_prices": "prijzen morgen",
-    "tomorrow_due": "verwacht ~{om}",
+    "tomorrow_due": "verwacht ~{at}",
     "solar_caption": "verwacht vandaag {total}",
     "solar_left": " · {left} te gaan",
     "price": "PRIJS",
     "solar": "ZONNE-ENERGIE",
     "now": "nu",
     "sunset": "zonsondergang",
-    "sunrise": "zonsopkomst"
-	"temperature": "TEMP",
+    "sunrise": "zonsopkomst",
+    "temperature": "TEMP",
     "temperature_caption": "{low} tot {high}",
     "precipitation": "REGEN",
     "precipitation_caption": "{total} totaal",
