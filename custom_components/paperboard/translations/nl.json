@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Paperboard",
+        "description": "Stel de Paperboard-hub in. Schermen (e-ink-apparaten) voeg je daarna toe.",
+        "data": {
+          "base_url": "Basis-URL waarmee apparaten Home Assistant bereiken",
+          "refresh_rate": "Standaard verversingsinterval"
+        },
+        "data_description": {
+          "base_url": "Gebruik het LAN-adres, bijv. http://192.168.1.10:8123. Laat leeg om de interne URL van Home Assistant te gebruiken.",
+          "refresh_rate": "Seconden tussen twee check-ins van een apparaat."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Paperboard is al ingesteld. Voeg schermen toe aan de bestaande vermelding."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paperboard",
+        "menu_options": {
+          "hub": "Hub-instellingen",
+          "roles": "Sensoren en gegevens (rollen)"
+        }
+      },
+      "hub": {
+        "title": "Paperboard",
+        "data": {
+          "base_url": "Basis-URL waarmee apparaten Home Assistant bereiken",
+          "refresh_rate": "Standaard verversingsinterval"
+        }
+      },
+      "roles": {
+        "title": "Rollen",
+        "description": "Kies wat elke rol in dit huis betekent. Laat een rol leeg als het huis die niet heeft: lay-outs slaan over wat ontbreekt.",
+        "data": {
+          "weather": "Weer (verwachting)",
+          "outdoor_temp": "Buitentemperatuur",
+          "indoor_temp": "Tweede temperatuur (bijv. serre)",
+          "outdoor_humidity": "Luchtvochtigheid buiten",
+          "rain_today": "Regen vandaag",
+          "price": "Stroomprijs",
+          "solar_forecast_today": "Verwachte zonne-energie vandaag",
+          "solar_power": "Zonnevermogen nu",
+          "grid_power": "Netvermogen nu",
+          "house_power": "Verbruik huis nu",
+          "house_energy_today": "Verbruik huis vandaag",
+          "battery_soc": "Lading thuisbatterij",
+          "battery_power": "Vermogen thuisbatterij",
+          "chart_sensor": "Grafieksensor (geschiedenis)",
+          "sun": "Zon",
+          "rooms": "Kamertemperaturen",
+          "calendars": "Agenda's",
+          "feels_like": "Gevoelstemperatuur",
+          "grid_export_positive": "Netmeter meldt teruglevering als positief (bijv. Huawei)"
+        },
+        "data_description": {
+          "weather": "Een weerentiteit met verwachtingen (bijvoorbeeld weather.home, SMHI of Met.no). Levert het huidige weer, de hoogste en laagste temperatuur van vandaag en de verwachting per uur en per dag.",
+          "outdoor_temp": "Sensor voor de buitentemperatuur (°C), bijvoorbeeld je eigen weerstation. Wordt als groot getal getoond; zonder deze sensor wordt de temperatuur van de weerentiteit gebruikt.",
+          "indoor_temp": "Een andere temperatuursensor (°C), getoond als één regel naast de buitentemperatuur, bijvoorbeeld een serre of een veranda.",
+          "outdoor_humidity": "Sensor voor de relatieve luchtvochtigheid buiten (%).",
+          "rain_today": "Regen tot nu toe vandaag (mm): een dagtotaal dat om middernacht op nul gaat, meestal van een weerstation.",
+          "price": "Stroomprijs nu, per kWh, met de uurprijzen in de attributen: Nord Pool (core of HACS) of ENTSO-e. De prijsgrafiek heeft de prijzen van vandaag nodig, en die van morgen zodra ze gepubliceerd zijn (rond 13:00 bij Nord Pool).",
+          "solar_forecast_today": "Verwachte zonne-energie vandaag (kWh) van een verwachtingsintegratie die het Energie-dashboard voedt (bijv. Forecast.Solar of Open-Meteo Solar Forecast); Solcast wordt uit de attributen gelezen. De curve per uur komt uit dezelfde integratie.",
+          "solar_power": "Zonne-opwek op dit moment (W of kW), het PV-vermogen van je omvormer.",
+          "grid_power": "Vermogen van of naar het net op dit moment (W of kW). Verwacht: afname (inkoop) is positief. Toont je meter teruglevering als positief, vink dan het vakje onderaan aan.",
+          "house_power": "Het verbruik van het hele huis op dit moment (W of kW).",
+          "house_energy_today": "Het verbruik van het huis tot nu toe vandaag (kWh): een dagtotaal dat om middernacht op nul gaat.",
+          "battery_soc": "Laadtoestand van de thuisbatterij (%, 0–100).",
+          "battery_power": "Vermogen van de thuisbatterij op dit moment (W of kW), laden of ontladen. Beide tekenconventies werken: de grootte wordt getoond.",
+          "chart_sensor": "Een numerieke sensor waarvan een tijdlijngrafiek de afgelopen uren kan tonen (series: history), bijv. buitentemperatuur of luchtvochtigheid binnen.",
+          "sun": "De zonentiteit (normaal sun.sun): zonsopkomst, zonsondergang en de nachtschaduw op de tijdas.",
+          "rooms": "Temperatuursensoren binnen (°C), één per kamer, getoond als lijst of statusregel.",
+          "calendars": "Agenda-entiteiten waarvan de afspraken in de agenda en het weekoverzicht worden getoond.",
+          "feels_like": "Sensor voor de gevoelstemperatuur (°C), meestal van een weerstation.",
+          "grid_export_positive": "Vink aan als de netsensor hierboven teruglevering (verkoop) als positief getal toont, zoals Huawei-meters doen. Laat uit als afname positief is."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "screen": {
+      "initiate_flow": {
+        "user": "Scherm toevoegen"
+      },
+      "entry_type": "Scherm",
+      "step": {
+        "user": {
+          "title": "Scherm",
+          "data": {
+            "name": "Naam",
+            "profile": "Paneel",
+            "layout": "Lay-out",
+            "rotation": "Beeldrotatie",
+            "refresh_rate": "Verversingsinterval"
+          },
+          "data_description": {
+            "layout": "Kies een meegeleverde lay-out of een eigen bestand uit /config/paperboard/, of typ een naam. Een schemabestand wisselt van lay-out op basis van het tijdstip.",
+            "rotation": "Extra rotatie met de klok mee voor de gegenereerde afbeelding. Paneelvoorinstellingen kunnen ook hun eigen ingebouwde rotatie toepassen."
+          }
+        },
+        "reconfigure": {
+          "title": "Scherm",
+          "description": "Afbeeldingslink voor andere clients (ESPHome, Kindle, BYOS-servers). Hij werkt zonder inloggen, dus behandel hem als een wachtwoord; **Afbeeldingslink vernieuwen** vervangt hem.\n\nPNG: `{png_url}`\n\nBMP: `{bmp_url}`",
+          "data": {
+            "name": "Naam",
+            "profile": "Paneel",
+            "layout": "Lay-out",
+            "rotation": "Beeldrotatie",
+            "refresh_rate": "Verversingsinterval"
+          },
+          "data_description": {
+            "layout": "Kies een meegeleverde lay-out of een eigen bestand uit /config/paperboard/, of typ een naam. Een schemabestand wisselt van lay-out op basis van het tijdstip.",
+            "rotation": "Extra rotatie met de klok mee voor de gegenereerde afbeelding. Paneelvoorinstellingen kunnen ook hun eigen ingebouwde rotatie toepassen."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Een naam is verplicht."
+      },
+      "abort": {
+        "reconfigure_successful": "Scherm bijgewerkt."
+      }
+    }
+  },
+  "selector": {
+    "profile": {
+      "options": {
+        "auto": "Automatisch (van het apparaat)",
+        "amazon_kindle_5": "Amazon Kindle 5 (800×600, 8-bit)",
+        "amazon_kindle_2024": "Amazon Kindle 2024 (1400×840, 8-bit)",
+        "amazon_kindle_7": "Amazon Kindle 7 (800×600, 8-bit)",
+        "amazon_kindle_oasis_2": "Amazon Kindle Oasis 2 (1680×1264, 8-bit)",
+        "amazon_kindle_paperwhite_6th_gen": "Amazon Kindle PW 6th Gen (1024×768, 8-bit)",
+        "amazon_kindle_paperwhite_7th_gen": "Amazon Kindle PW 7th Gen (1448×1072, 8-bit)",
+        "amazon_kindle_paperwhite_signature_11th_gen": "Amazon Kindle PW Signature 11th Gen (1648×1236, 4-bit)",
+        "amazon_kindle_scribe": "Amazon Kindle Scribe (2480×1860, 8-bit)",
+        "amazon_kindle_voyage": "Amazon Kindle Voyage (1448×1072, 8-bit)",
+        "avalue_epd_42s": "Avalue EPD-42S 42\" Display Board (2880×2160, 4-bit)",
+        "byod_custom": "Eigen apparaat (800×480, 1-bit)",
+        "ed133ut2": "ED133UT2 Active Matrix (1600×1200, 4-bit)",
+        "generic_16_9": "Algemeen 16:9-scherm (1920×1080, 8-bit)",
+        "inkplate_10": "Inkplate 10 (1200×825, 2-bit)",
+        "inkplate_13_spectra": "Inkplate 13 Spectra (1600×1200, 1-bit)",
+        "inkplate_5_2": "Inkplate 5.2 (1280×720, 2-bit)",
+        "inkplate_6_color": "Inkplate 6COLOR (600×448, 1-bit)",
+        "inkplate_6_plus": "Inkplate 6 Plus (1024×758, 2-bit)",
+        "inky_impression_13_3": "Inky Impression 13.3 (1600×1200, 1-bit)",
+        "inky_impression_7_3": "Inky Impression 7.3 (800×480, 1-bit)",
+        "kobo_aura_h2o_2": "Kobo Aura H2O Edition 2 (1430×1080, 4-bit)",
+        "kobo_aura_hd": "Kobo Aura HD (1440×1080, 4-bit)",
+        "kobo_aura_one": "Kobo Aura One (1872×1404, 8-bit)",
+        "kobo_clara_2e": "Kobo Clara 2E (1072×1448, 4-bit)",
+        "kobo_forma": "Kobo Forma (1920×1440, 4-bit)",
+        "kobo_glo": "Kobo Glo (1024×768, 4-bit)",
+        "kobo_libra_2": "Kobo Libra 2 (1680×1264, 8-bit)",
+        "kobo_libra_color": "Kobo Libra Color (1680×1264, 12-bit)",
+        "kobo_sage": "Kobo Sage (1920×1440, 4-bit)",
+        "kobo_touch": "Kobo Touch (800×600, 4-bit)",
+        "m5_paper_s3": "M5PaperS3 (960×540, 4-bit)",
+        "meta_portal": "Meta Portal (1280×800, 24-bit)",
+        "nook_simple_touch": "Nook Simple Touch (800×600, 8-bit)",
+        "og_bwry": "TRMNL OG (B/W/R/Y) (800×480, 1-bit)",
+        "og_plus": "TRMNL OG (2-bit) (800×480, 2-bit)",
+        "og_png": "TRMNL OG (1-bit) (800×480, 1-bit)",
+        "onxy_boox_nova_air_c": "Onyx BOOX Nova Air C (1872×1404, 12-bit)",
+        "onyx_boox_go_10_3_lumi": "Onyx BOOX Go 10.3 (Gen II) Lumi (2480×1860, 8-bit)",
+        "onyx_boox_go_7": "Onyx BOOX Go 7 (1680×1264, 4-bit)",
+        "onyx_boox_poke_5": "Onyx BOOX Poke 5 (1072×1448, 4-bit)",
+        "openframe": "OpenPeak OpenFrame (800×480, 24-bit)",
+        "palma": "Onyx BOOX Palma (1648×824, 8-bit)",
+        "playdate": "Playdate (400×240, 1-bit)",
+        "raspberry_pi_touch_2": "Raspberry Pi Touch 2 (1280×720, 24-bit)",
+        "remarkable_paper_2": "reMarkable 2 (1404×1872, 4-bit)",
+        "seeed_e1001": "Seeed E1001 Monochrome (800×480, 2-bit)",
+        "seeed_e1002": "Seeed E1002 (800×480, 4-bit)",
+        "seeed_e1003": "Seeed E1003 (4-bit) (1872×1404, 4-bit)",
+        "seeed_e1004": "Seeed E1004 (1600×1200, 4-bit)",
+        "seeed_sticky": "Seeed Sticky (800×480, 2-bit)",
+        "tcl_nxtpaper_14": "TCL NxtPaper 14 (2400×1600, 24-bit)",
+        "v2": "TRMNL X (1872×1404, 4-bit)",
+        "waveshare_4_26": "Waveshare 4.26\" (2-bit) (800×480, 2-bit)",
+        "waveshare_5_8_bw": "Waveshare 5.83\" (Steam Machine) (648×480, 2-bit)",
+        "waveshare_7_5_bw": "Waveshare 7.5\" B/W (800×480, 1-bit)",
+        "waveshare_7_5_bwr": "Waveshare 7.5\" B/W/R (800×480, 1-bit)",
+        "waveshare_7_5_bwry": "Waveshare 7.5\" B/W/R/Y (800×480, 1-bit)",
+        "xteink_x3": "Xteink X3 (792×528, 2-bit)",
+        "xteink_x4": "Xteink X4 (800×480, 2-bit)"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "pair": {
+        "name": "Apparaat koppelen"
+      },
+      "rotate_token": {
+        "name": "Afbeeldingslink vernieuwen"
+      }
+    },
+    "image": {
+      "frame": {
+        "name": "Schermafbeelding"
+      }
+    },
+    "sensor": {
+      "battery": {
+        "name": "Batterij"
+      },
+      "battery_voltage": {
+        "name": "Batterijspanning"
+      },
+      "rssi": {
+        "name": "Wifi-signaal"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "last_checkin": {
+        "name": "Laatste check-in"
+      },
+      "render_error": {
+        "name": "Renderfout"
+      }
+    },
+    "binary_sensor": {
+      "missed_checkin": {
+        "name": "Gemiste check-in"
+      }
+    }
+  },
+  "issues": {
+    "repair_wanted": {
+      "title": "Paperboard: het paneel van {screen} wil opnieuw koppelen",
+      "description": "Een paneel met het MAC-adres van het paneel van {screen} (het scherm toont de code {code}) vroeg vanaf {ip} om te koppelen terwijl koppelen gesloten was. Dit paneel checkte het laatst in vanaf {last_ip}. Dat betekent meestal dat het gereset is.\n\nAls het jouw paneel is, druk dan op **Apparaat koppelen** bij {screen}; daarna bevestigt een melding de koppeling.\n\nAls je het niet gereset hebt, of als de twee adressen zonder reden verschillen, druk dan niet op Koppelen: een ander apparaat op je netwerk gebruikt mogelijk het MAC-adres van het paneel."
+    },
+    "unknown_device": {
+      "title": "Paperboard: een apparaat blijft pollen zonder geldige sleutel",
+      "description": "Een apparaat met een MAC-adres dat eindigt op {mac} pollde in een uur meer dan 10 keer vanaf {ip} zonder geldige sleutel.\n\nAls het jouw paneel is, druk dan op **Apparaat koppelen** bij het bijbehorende scherm en koppel het opnieuw. Zo niet, dan probeert een apparaat op je netwerk zich als paneel voor te doen. Deze melding verdwijnt bij de volgende koppeling."
+    },
+    "layout_invalid": {
+      "title": "Paperboard-lay-out {file} bevat fouten",
+      "description": "Het lay-outbestand {file} kon niet worden geladen. Schermen blijven de laatst werkende versie ervan gebruiken (als die er was).\n\n{errors}"
+    },
+    "role_missing": {
+      "title": "Paperboard: {entity} is verdwenen",
+      "description": "De rol {role} is gekoppeld aan {entity}, die niet meer bestaat. Schermen blijven werken en tonen een streepje of slaan dat deel over. Koppel de rol aan een andere entiteit onder Paperboard → Configureren → Rollen, of maak hem leeg."
+    }
+  }
+}
