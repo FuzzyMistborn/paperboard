@@ -44,7 +44,7 @@ Seven layouts are bundled. Each is a YAML file, and you can write your own.
 | **Energy** (`energi`) — energy flow, price and expected solar stacked on one axis | **The same Timeline in a house with no entities at all** |
 | ![](docs/images/energi.png) | ![](docs/images/empty_house.png) |
 
-**Language:** British English by default, and Swedish. The screen follows Home Assistant's
+**Language:** British English by default, Swedish and Dutch. The screen follows Home Assistant's
 language (Settings → System → General); a language Paperboard does not have yet falls back to
 English, and a layout can pin one with `lang:`. The name in brackets is the layout's id, used
 in files and settings; it is the same in every language. Want your language? See

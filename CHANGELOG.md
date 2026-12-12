@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Dutch (`nl`), contributed in pull request #5. The screen texts are Dutch; Home Assistant's
+  setup and options dialogs are still English in Dutch.
 - Added an Amazon Kindle 5 panel preset and per-screen image rotation (0°, 90°, 180° or 270°).
 - A `uv_index` row for the `now` and `now_grid` widgets: the weather entity's UV index. It is
   not in the default rows, so a layout lists it in `rows` to show it.
