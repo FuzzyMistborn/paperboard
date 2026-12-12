@@ -160,6 +160,11 @@
     "now": "nu",
     "sunset": "zonsondergang",
     "sunrise": "zonsopkomst"
+	"temperature": "TEMP",
+    "temperature_caption": "{low} tot {high}",
+    "precipitation": "REGEN",
+    "precipitation_caption": "{total} totaal",
+    "no_rain": "geen regen verwacht"
   },
   "sky": {
     "sun": "ZON",
@@ -186,7 +191,7 @@
   },
   "section": {
     "weather": "Weer",
-    "power_and_sun": "Energie & zon",
+    "forecast": "Verwachting", "power_and_sun": "Energie & zon",
     "home": "Thuis",
     "home_caps": "THUIS",
     "indoor_caps": "BINNEN"
