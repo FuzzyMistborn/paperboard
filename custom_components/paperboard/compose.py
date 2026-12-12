@@ -170,8 +170,13 @@ def as_layout(spec: LayoutSpec, theme_for: Callable[[], Theme] | None = None) ->
     return Layout(build=build, clock_resolution=spec.clock_resolution, templates=templates)
 
 
-def axis_for(snap: Snapshot, r: Rect, hours: int, gutter: float = 42) -> TimeAxis:
-    return TimeAxis.from_now(snap.now, hours, r.x + gutter, r.x + r.w)
+def axis_for(snap: Snapshot, r: Rect, hours: int, gutter: float = 42, past: int = 0) -> TimeAxis:
+    """`hours` in total; with `past` > 0 the axis starts that many hours before now."""
+    axis = TimeAxis.from_now(snap.now, hours, r.x + gutter, r.x + r.w)
+    if past > 0:
+        axis = TimeAxis(axis.start - dt.timedelta(hours=min(past, hours - 1)), hours,
+                        axis.x0, axis.x1)
+    return axis
 
 
 _ = dt  # re-exported for widget modules

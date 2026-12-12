@@ -1,5 +1,6 @@
 # 06 TRMNL - TRMNL's own visual language (views with a black title bar), with the owner's
-# change from 2026-11-08: expected solar today instead of "Sol idag".
+# change from 2026-11-08. Since 0.3.0 the right-hand view is the forecast temperature and rain
+# (owner 2026-12-01) instead of price and solar.
 name: trmnl
 title: TRMNL
 grid:
@@ -25,10 +26,9 @@ widgets:
   - {type: header, area: w_bar, options: {style: titlebar, title: {key: section.weather}}}
   - type: timeline
     area: el
-    height: 110
-    options: {hours: 24, series: [price], cheapest_hours: 2, night: none, tick_every: 6}
-  - {type: energy, area: el, options: {rows: [price_now, solar_expected_today, battery], title: false}}
-  - {type: header, area: el_bar, options: {style: titlebar, title: {key: section.power_and_sun}, show_week: false, show_flag: false}}
+    options: {hours: 24, series: [temperature, precipitation], fallback: [], night: none,
+              tick_every: 6}
+  - {type: header, area: el_bar, options: {style: titlebar, title: {key: section.forecast}, show_week: false, show_flag: false}}
   - {type: rooms, area: home, height: 92, options: {columns: 2}}
   - {type: agenda, area: home, options: {days: 3, title: false}}
   - {type: header, area: home_bar, options: {style: titlebar, title: {key: section.home}, show_week: false, show_flag: false}}

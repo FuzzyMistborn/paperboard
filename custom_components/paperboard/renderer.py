@@ -53,8 +53,12 @@ class ScreenRenderer:
     """Keeps one screen's frame current."""
 
     def __init__(self, hass: HomeAssistant, screen: ScreenRuntime, layout: Layout,
-                 profile: PanelProfile, fonts: FontRegistry, hub: Any = None) -> None:
-        self.hass, self.screen, self.layout, self.profile = hass, screen, layout, profile
+                 profile: PanelProfile, fonts: FontRegistry, hub: Any = None,
+                 rotation: int = 0) -> None:
+        self.hass, self.screen, self.layout = hass, screen, layout
+        self.rotation = rotation
+        self.profile = PanelProfile(profile.width, profile.height, profile.bit_depth,
+                                    profile.byte_limit, (profile.rotation + rotation) % 360)
         self.fonts = fonts
         self._measurer = Measurer(fonts)
         self._last_hash: str | None = None
@@ -153,7 +157,8 @@ class ScreenRenderer:
             return
         t = self.screen.telemetry
         prof = resolve_profile(t.get("Model"), to_int(t.get("Width")), to_int(t.get("Height")))
-        wanted = PanelProfile(prof.width, prof.height, prof.bit_depth, prof.byte_limit)
+        wanted = PanelProfile(prof.width, prof.height, prof.bit_depth, prof.byte_limit,
+                              (prof.rotation + self.rotation) % 360)
         if wanted == self.profile:
             return
         self.profile = wanted
@@ -198,7 +203,9 @@ class ScreenRenderer:
                         events={k: list(v) for k, v in self.hub.calendars.events.items()}
                         if self.hub is not None and self.hub.calendars is not None else {},
                         texts=self._render_templates(),
-                        home_name=self.hass.config.location_name or "")
+                        home_name=self.hass.config.location_name or "",
+                        history=list(self.hub.history.points)
+                        if self.hub is not None and self.hub.history is not None else [])
 
     def _render_templates(self) -> dict[str, str]:
         """HA Jinja for text slots, in the loop; a broken template shows its error briefly."""
@@ -218,7 +225,7 @@ class ScreenRenderer:
                            snap.battery, snap.forecasts,
                            snap.prices.points if snap.prices else None,
                            (snap.solar.hours, snap.solar.today_kwh) if snap.solar else None,
-                           snap.events, snap.texts],
+                           snap.events, snap.texts, snap.history],
                           sort_keys=True, default=str)
         return hashlib.sha256(blob.encode()).hexdigest()
 

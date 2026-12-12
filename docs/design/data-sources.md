@@ -68,3 +68,44 @@ entry works regardless of the Energy dashboard's state.
 
 **Refresh:** forecast_solar updates hourly. Re-read every 30 min and on a state change of the
 bound sensor.
+
+## Chart series sources (Sprint 06 T-01, B-119/B-120, 2026-11-30)
+
+**Why:** the owner, 2026-11-30: a home without solar or an hourly price should still get a
+useful chart, for example temperature or expected rain.
+
+**What exists:** the `timeline` widget stacks *series* on one shared `TimeAxis`. Each
+series gets its own band, with its own vertical scale and its unit in the left gutter
+(owner rule: series that share time share one x-axis, stacked). The layout picks them
+with `series: [...]`.
+
+**Sources, first cut:**
+
+| id | Data | Drawn as | Needs |
+|---|---|---|---|
+| `price` | `PriceSeries`, hourly | bars, cheapest window filled | `price` role |
+| `solar_forecast` | energy-platform `wh_hours` | hatched bars | solar forecast config entry |
+| `temperature` | weather role, hourly forecast `temperature` | line, min/max caption | `weather` role with hourly forecasts |
+| `precipitation` | weather role, hourly forecast `precipitation` (mm) | bars; a dry stretch reads "no rain expected" | `weather` role |
+| `history` | recorder history of the `chart_sensor` role, past `past_hours` | line up to "now" | `chart_sensor` role (any numeric sensor) |
+
+**Decisions:**
+- **Layout syntax:** plain ids in `series:`. No per-series option objects in the first cut.
+  One history sensor per install (role `chart_sensor`). More can come later as a list role.
+- **Mixed units:** no shared y-axis and no left/right dual scales. Stacking already gives each
+  unit its own band, which is clearer at 800 × 480 in 1-bit. Two series with the same unit
+  still get two bands.
+- **Past time:** a new `timeline` option, `past_hours` (default 0). The axis then starts at
+  now − `past_hours`. The "now" tick and the dashed now-marker move to the real now.
+  Forecast series draw only from now on, and history only up to now.
+- **Fallback:** a new `timeline` option, `fallback` (default `[temperature, precipitation]`).
+  It is used when none of `series` can be drawn, so every bundled layout gets a chart in a
+  home without price or solar without editing it. `fallback: []` keeps the old behaviour,
+  where the area drops out.
+- **Weights:** these set each band's share of the height: price 0.58, solar 0.42,
+  temperature 0.5, precipitation 0.35, history 0.5.
+- **Config flow:** one new single role, `chart_sensor` (domain `sensor`, any device class),
+  with EN and SV labels.
+- **History fetch:** recorder `state_changes_during_period` runs in the recorder's executor
+  (never in the event loop). It is cached and refreshed at most every 10 min and on a state
+  change of the bound sensor. Non-numeric states are skipped.

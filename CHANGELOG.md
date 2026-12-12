@@ -6,6 +6,59 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Added an Amazon Kindle 5 panel preset and per-screen image rotation (0°, 90°, 180° or 270°).
+- A `uv_index` row for the `now` and `now_grid` widgets: the weather entity's UV index. It is
+  not in the default rows, so a layout lists it in `rows` to show it.
+- A `fit` option for the `text` widget. When the text does not fit at its `size`, the widget
+  tries one size smaller at a time until the text fits. At the smallest size it cuts the text
+  with an ellipsis, as before.
+
+### Changed
+- The built-in 90° rotation of 15 panel presets is now applied to the image: Amazon Kindle
+  (7, 2024, Paperwhite 6th/7th gen and Signature 11th gen, Voyage, Oasis 2, Scribe), Kobo
+  Clara 2E, Onyx Boox (Go 7, Go 10.3 Lumi, Nova Air C, Poke 5), Nook Simple Touch and
+  Seeed E1004. Before, it was ignored and the docs said to rotate on the client. **If your
+  client rotates the image itself, set the screen's Image rotation to 270°** to get the
+  old orientation back.
+
+### Fixed
+- ENTSO-e: "Price now" showed the day's average price (the state of ENTSO-e's
+  average-price sensor, the only one carrying the hourly prices). It now shows the price for
+  the current hour from that list. The docs say which ENTSO-e sensor to pick (#6).
+
+## [0.3.1] - 2026-12-04
+
+### Fixed
+- On panels smaller than 800×480 (Playdate 400×240, Inkplate 6, the 5.8" Waveshare) small
+  text uses Inter at its true size instead of a pixel font that cannot shrink below 12 px, so
+  labels no longer get cut off and rows no longer overlap.
+
+## [0.3.0] - 2026-12-01
+
+### Added
+- Timeline charts can show the weather forecast's temperature (`temperature`) and
+  precipitation (`precipitation`), and the history of any numeric sensor (`history`, bound
+  with the new **Chart sensor (history)** role). They share the time axis with price and solar.
+- A timeline with nothing to draw (no price, no solar) falls back to temperature and rain,
+  so a home without solar or an hourly price still gets a chart. Set `fallback: []` to keep
+  the old behaviour of leaving the area out.
+- `past_hours` on the timeline starts the axis before now, for sensor history.
+
+### Changed
+- Three bundled layouts are now weather layouts: **Newspaper** (`tidningen`), **Bento**
+  (`bento`) and **TRMNL** (`trmnl`) chart the forecast temperature and rain instead of price
+  and solar, and show today's measured rain. Newspaper shows the calendar where the energy
+  rows were. **Energy**, **Timeline**, **Board** and **Almanac** are unchanged. To keep the
+  old price chart, copy the 0.2.2 layout file into `paperboard/` under your config folder.
+
+### Fixed
+- No "Referenced entities … are missing" warning at Home Assistant start when the weather
+  entity has not loaded yet.
+- On panels bigger than 800×480 (TRMNL X, Kindle, Inkplate 10) the small pixel-font text now
+  scales up in whole multiples, as documented. It stayed at 21 px before, so labels were as
+  small as 45 % of their intended size.
+
 ## [0.2.2] - 2026-11-21
 
 ### Changed
@@ -112,7 +165,9 @@ First public version.
   actually given to the device, so night schedules no longer trigger it.
 - Widget spacing scales on large panels such as the TRMNL X.
 
-[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/the-louie/paperboard/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/the-louie/paperboard/compare/v0.2.2...v0.3.0
 [0.2.2]: https://github.com/the-louie/paperboard/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/the-louie/paperboard/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/the-louie/paperboard/compare/v0.1.1...v0.2.0

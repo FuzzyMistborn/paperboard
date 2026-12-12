@@ -24,6 +24,7 @@ from .const import (
     CONF_PROFILE,
     CONF_REFRESH_RATE,
     CONF_ROLES,
+    CONF_ROTATION,
     DEFAULT_PROFILE,
     DEFAULT_REFRESH_RATE,
     DOMAIN,
@@ -31,7 +32,7 @@ from .const import (
     PROFILE_AUTO,
     SUBENTRY_SCREEN,
 )
-from .data import CalendarCache, ForecastCache, PriceProvider, SolarProvider
+from .data import CalendarCache, ForecastCache, HistoryCache, PriceProvider, SolarProvider
 from .devices import DeviceStore
 from .fonts import load_fonts
 from .layout_watch import SIGNAL_LAYOUTS, LayoutWatcher
@@ -101,6 +102,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperboardConfigEntry) -
     entry.async_on_unload(hub.solar.async_start())
     hub.calendars = CalendarCache(hass, hub.roles.get("calendars"))
     entry.async_on_unload(hub.calendars.async_start())
+    hub.history = HistoryCache(hass, hub.roles.get("chart_sensor"))
+    entry.async_on_unload(hub.history.async_start())
     registry = dr.async_get(hass)
     wanted: set[str] = set()
     for subentry in list(entry.subentries.values()):
@@ -148,7 +151,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperboardConfigEntry) -
         renderer = ScreenRenderer(hass, screen,
                                   layout_for(watcher, data.get(CONF_LAYOUT, ""), prof.bit_depth),
                                   PanelProfile(prof.width, prof.height, prof.bit_depth,
-                                               prof.byte_limit), fonts, hub)
+                                               prof.byte_limit, prof.rotation), fonts, hub,
+                                  rotation=int(data.get(CONF_ROTATION, 0)))
         renderer.auto_profile = auto
         renderer.layout_name = data.get(CONF_LAYOUT, "")
         spec = watcher.result.layouts.get(renderer.layout_name)

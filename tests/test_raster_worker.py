@@ -110,3 +110,44 @@ def test_child_exits_when_the_parent_goes_away() -> None:
     proc.stdin.close()  # what the kernel does when the parent dies
     assert proc.wait(timeout=5) == 0
     worker._proc = None
+
+
+def test_no_processes_allowed_falls_back_in_process(monkeypatch) -> None:
+    """A sandbox that forbids subprocesses: render in-process from then on, warn once."""
+    from custom_components.paperboard import raster_worker
+
+    calls = []
+
+    def refuse(*a, **k):
+        calls.append(1)
+        raise PermissionError("no fork here")
+
+    monkeypatch.setattr(raster_worker.subprocess, "Popen", refuse)
+    worker = RasterWorker()
+    png = svg_to_png(SVG, str(FONT_DIR))
+    assert worker.render(SVG, str(FONT_DIR)) == png
+    assert worker.render(SVG, str(FONT_DIR)) == png
+    assert calls == [1]  # tried once, then stays in-process
+
+
+def test_a_hung_child_is_killed_and_replaced(monkeypatch) -> None:
+    """Silence past the timeout: the render fails, the child is killed, the next one works."""
+    from custom_components.paperboard import raster_worker
+
+    worker = RasterWorker()
+    try:
+        worker.render(SVG, str(FONT_DIR))
+        first = worker._proc
+        real_read = raster_worker._read
+
+        def silent(stream, n):
+            raise TimeoutError("render process silent")
+
+        monkeypatch.setattr(raster_worker, "_read", silent)
+        with pytest.raises(TimeoutError):
+            worker.render(SVG, str(FONT_DIR))
+        assert worker._proc is None and first.poll() is not None  # killed, not leaked
+        monkeypatch.setattr(raster_worker, "_read", real_read)
+        assert worker.render(SVG, str(FONT_DIR)) == svg_to_png(SVG, str(FONT_DIR))
+    finally:
+        worker.shutdown(wait=True)

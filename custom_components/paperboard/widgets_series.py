@@ -8,6 +8,8 @@ the cheapest window; figures never on lines.
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
+from dataclasses import dataclass
 
 from . import fmt, i18n
 from .layouts import Snapshot
@@ -86,17 +88,20 @@ def price_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: The
 
 
 def axis_labels(svg: Svg, axis: TimeAxis, y: float, theme: Theme, lang: str,
-                every: int = 3) -> None:
-    """Hour ticks under the stack; the first one reads 'nu'/'now'."""
+                every: int = 3, now: dt.datetime | None = None) -> None:
+    """Hour ticks under the stack; the tick at now (default: the first) reads 'nu'/'now'."""
+    at = now.replace(minute=0, second=0, microsecond=0) if now else axis.start
     for x, t in axis.ticks(every):
         svg.line(x, y, x, y + theme.px(5), 2)
-        first = t == axis.start
+        first = t == at
         svg.text(x, y + theme.px(18), i18n.t(lang, "chart.now") if first else f"{t:%H}",
                  theme.text("xs", bold=first), "middle")
 
 
-def now_marker(svg: Svg, axis: TimeAxis, y0: float, y1: float) -> None:
-    svg.line(axis.x0 + 1, y0, axis.x0 + 1, y1, 2, dash="3 3")
+def now_marker(svg: Svg, axis: TimeAxis, y0: float, y1: float,
+               now: dt.datetime | None = None) -> None:
+    x = axis.x(now) if now else axis.x0 + 1  # the real time: history ends exactly here
+    svg.line(x, y0, x, y1, 2, dash="3 3")
 
 
 
@@ -172,3 +177,172 @@ def night_shading(svg: Svg, snap: Snapshot, theme: Theme, axis: TimeAxis, top: f
             text = f"{i18n.t(lang, 'chart.sunrise')} {b.astimezone(tz):%H:%M}"
             svg.rect(axis.x(b) - p(72), top + p(1), p(70), p(14), theme.paper)
             svg.text(axis.x(b) - p(3), top + p(12), text, style, "end")
+
+
+# ---------------------------------------------------------------- series sources (B-121)
+
+Draw = Callable[[Svg, Rect, Snapshot, Measurer, Theme, TimeAxis, dict], bool]
+
+
+@dataclass(frozen=True)
+class SeriesSource:
+    """One kind of data the timeline can stack: its share of the height, and how to draw it."""
+
+    weight: float
+    available: Callable[[Snapshot], bool]
+    draw: Draw
+
+
+SOURCES: dict[str, SeriesSource] = {}
+
+
+def series_source(name: str, weight: float, available: Callable[[Snapshot], bool]
+                  ) -> Callable[[Draw], Draw]:
+    def register(fn: Draw) -> Draw:
+        SOURCES[name] = SeriesSource(weight, available, fn)
+        return fn
+    return register
+
+
+@series_source("price", 0.58, lambda s: bool(s.prices and s.prices.points))
+def _price(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, axis: TimeAxis,
+           o: dict) -> bool:
+    return price_chart(svg, r, snap, m, t, axis, int(o.get("cheapest_hours", 2)))
+
+
+@series_source("solar_forecast", 0.42, lambda s: bool(s.solar and s.solar.hours))
+def _solar(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, axis: TimeAxis,
+           o: dict) -> bool:
+    return solar_chart(svg, r, snap, m, t, axis)
+
+
+def hourly_forecast(snap: Snapshot, key: str) -> list[tuple[dt.datetime, float]]:
+    """(start, value) from the weather role's hourly forecast, sorted; unusable rows skipped."""
+    out = []
+    for row in snap.forecasts.get("hourly") or []:
+        try:
+            when = dt.datetime.fromisoformat(str(row["datetime"]))
+            value = float(row[key])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=snap.now.tzinfo)
+        out.append((when, value))
+    return sorted(out)
+
+
+def _caption(svg: Svg, r: Rect, axis: TimeAxis, measure: Measurer, theme: Theme,
+             text: str) -> None:
+    """Bold caption top-right of a band, on paper so it never sits on a line or bar."""
+    style = theme.text("xs", bold=True)
+    w = measure.width(text, style)
+    svg.rect(axis.x1 - w - theme.px(6), r.y, w + theme.px(6), theme.px(15), theme.paper)
+    svg.text(axis.x1 - theme.px(2), r.y + theme.px(11), text, style, "end")
+
+
+def line_series(svg: Svg, r: Rect, axis: TimeAxis, theme: Theme,
+                points: list[tuple[dt.datetime, float]], top_pad: float) -> tuple[float, float]:
+    """A 2 px line through hour centres (or the given times), scaled to the band; (min, max)."""
+    vmin, vmax = min(v for _, v in points), max(v for _, v in points)
+    span = max(vmax - vmin, 2.0)  # a flat day stays a flat line in the middle, not a zigzag
+    mid = (vmin + vmax) / 2
+    lo, hi = mid - span * 0.6, mid + span * 0.6
+    top, bottom = r.y + top_pad, r.y + r.h - theme.px(2)
+
+    def y(v: float) -> float:
+        return bottom - (v - lo) / (hi - lo) * (bottom - top)
+
+    d = "".join(f"{'M' if i == 0 else 'L'}{axis.clamp(axis.x(t)):.1f},{y(v):.1f}"
+                for i, (t, v) in enumerate(points))
+    svg.path(d, width=2.5)
+    if lo < 0 < hi:  # the freezing line matters in a Nordic winter
+        svg.line(axis.x0, y(0), axis.x1, y(0), 1, dash="2 4")
+    return vmin, vmax
+
+
+@series_source("temperature", 0.5, lambda s: bool(hourly_forecast(s, "temperature")))
+def temperature_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme,
+                      axis: TimeAxis, o: dict | None = None) -> bool:
+    """Forecast temperature per hour as a line, from now; min and max in the caption."""
+    now = snap.now.replace(minute=0, second=0, microsecond=0)
+    pts = [(t + dt.timedelta(minutes=30), v) for t, v in hourly_forecast(snap, "temperature")
+           if axis.contains(t) and t >= now]
+    if not pts:
+        return False
+    _label(svg, r, i18n.t(snap.lang, "chart.temperature"), "°", theme)
+    vmin, vmax = line_series(svg, r, axis, theme, pts, theme.px(18))
+    _caption(svg, r, axis, measure, theme, i18n.t(
+        snap.lang, "chart.temperature_caption", low=fmt.with_unit(vmin, "°", 0, snap.lang),
+        high=fmt.with_unit(vmax, "°", 0, snap.lang)))
+    svg.line(axis.x0, r.y + r.h, axis.x1, r.y + r.h, 1)
+    return True
+
+
+@series_source("precipitation", 0.35, lambda s: bool(hourly_forecast(s, "precipitation")))
+def precipitation_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme,
+                        axis: TimeAxis, o: dict | None = None) -> bool:
+    """Forecast precipitation per hour as filled bars; a dry stretch says so in words."""
+    now = snap.now.replace(minute=0, second=0, microsecond=0)
+    hours = [(t, v) for t, v in hourly_forecast(snap, "precipitation")
+             if axis.contains(t) and t >= now]
+    if not hours:
+        return False
+    _label(svg, r, i18n.t(snap.lang, "chart.precipitation"), "mm", theme)
+    p = theme.px
+    top, bottom = r.y + p(18), r.y + r.h
+    total = sum(v for _, v in hours)
+    if total <= 0:
+        mid = (axis.x0 + axis.x1) / 2
+        svg.text(mid, (top + bottom) / 2 + p(4), i18n.t(snap.lang, "chart.no_rain"),
+                 theme.text("xs"), "middle")
+    else:
+        peak = max(max(v for _, v in hours), 2.0)  # drizzle stays low, not full height
+        for t, v in hours:
+            if v <= 0:
+                continue
+            x0, x1 = axis.x(t), axis.x(t + dt.timedelta(hours=1))
+            h = max((bottom - top) * min(v, peak) / peak, p(2))
+            svg.rect(x0 + 2, bottom - h, x1 - x0 - 4, h, theme.ink)
+        _caption(svg, r, axis, measure, theme, i18n.t(
+            snap.lang, "chart.precipitation_caption",
+            total=fmt.with_unit(total, "mm", 1, snap.lang)))
+    svg.line(axis.x0, bottom, axis.x1, bottom, 1)
+    return True
+
+
+def history_points(snap: Snapshot) -> list[tuple[dt.datetime, float]]:
+    out = []
+    for when, value in snap.history:
+        try:
+            out.append((dt.datetime.fromisoformat(when), float(value)))
+        except (TypeError, ValueError):
+            continue
+    return sorted(out)
+
+
+@series_source("history", 0.5, lambda s: len(history_points(s)) >= 1)
+def history_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme,
+                  axis: TimeAxis, o: dict | None = None) -> bool:
+    """The chart_sensor's recorded values up to now, as a line; its name and value as caption."""
+    pts = history_points(snap)
+    inside = [(t, v) for t, v in pts if axis.start <= t <= snap.now]
+    before = [v for t, v in pts if t < axis.start]
+    if before:  # the value held when the axis starts
+        inside.insert(0, (axis.start, before[-1]))
+    if not inside:
+        return False
+    inside.append((snap.now, inside[-1][1]))  # it still holds now
+    if inside[-1][0] <= axis.start:
+        return False
+    st = snap.role_state("chart_sensor") or {}
+    attrs = st.get("attributes", {})
+    unit = str(attrs.get("unit_of_measurement") or "")
+    name = str(attrs.get("friendly_name") or snap.roles.get("chart_sensor") or "")
+    style = theme.text("xs", bold=True)
+    title = measure.truncate(name.upper(), style, axis.x0 - r.x - theme.px(2))
+    _label(svg, r, title, unit, theme)
+    line_series(svg, r, axis, theme, inside, theme.px(18))
+    _caption(svg, r, axis, measure, theme,
+             f"{name} {fmt.with_unit(inside[-1][1], unit, 1, snap.lang)}".strip())
+    svg.line(axis.x0, r.y + r.h, axis.x1, r.y + r.h, 1)
+    return True

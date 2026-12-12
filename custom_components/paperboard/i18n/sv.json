@@ -129,6 +129,7 @@
     "wind": "Vind",
     "dew_point": "Daggpunkt",
     "pressure": "Tryck",
+    "uv_index": "UV-index",
     "rain_today": "Regn idag"
   },
   "footer": {
@@ -159,7 +160,12 @@
     "solar": "SOL",
     "now": "nu",
     "sunset": "sol ned",
-    "sunrise": "upp"
+    "sunrise": "upp",
+    "temperature": "TEMP",
+    "temperature_caption": "{low} till {high}",
+    "precipitation": "REGN",
+    "precipitation_caption": "{total} totalt",
+    "no_rain": "inget regn väntas"
   },
   "sky": {
     "sun": "SOLEN",
@@ -186,7 +192,7 @@
   },
   "section": {
     "weather": "Vädret",
-    "power_and_sun": "Elen & solen",
+    "forecast": "Prognos", "power_and_sun": "Elen & solen",
     "home": "Hemmet",
     "home_caps": "HEMMET",
     "indoor_caps": "INNE"

@@ -32,7 +32,7 @@ Every layout reads the same roles, so you pick each sensor once, not per dashboa
 | **Second temperature (e.g. conservatory)** (`indoor_temp`) | Any other temperature sensor (°C), shown as one row next to the outdoor temperature, for example a conservatory or a porch. |
 | **Outdoor humidity** (`outdoor_humidity`) | Outdoor relative humidity sensor (%). |
 | **Rain today** (`rain_today`) | Rain so far today (mm): a daily total that resets at midnight, usually from a weather station. |
-| **Electricity price** (`price`) | Electricity price now, per kWh, whose attributes hold the hourly prices: Nord Pool (core or HACS) or ENTSO-e. The price chart needs today's prices, and tomorrow's once they are published (around 13:00 for Nord Pool). |
+| **Electricity price** (`price`) | Electricity price now, per kWh, whose attributes hold the hourly prices: Nord Pool (core or HACS) or ENTSO-e. For ENTSO-e, pick its *Average electricity price today* sensor: it is the only one that carries the hourly prices, and paperboard takes the price now from that list. Taxes and fees set in ENTSO-e's price modifier template are included. The price chart needs today's prices, and tomorrow's once they are published (around 13:00 for Nord Pool). |
 | **Expected solar energy today** (`solar_forecast_today`) | Expected solar energy today (kWh) from a forecast integration that feeds the Energy dashboard (e.g. Forecast.Solar or Open-Meteo Solar Forecast); Solcast is read from its attributes. The hourly curve is read from the same integration. |
 | **Solar power now** (`solar_power`) | Solar production right now (W or kW), the PV power from your inverter. |
 | **Grid power now** (`grid_power`) | Power to or from the grid right now (W or kW). Expected: import (buying) is positive. If your meter shows export as positive, tick the box at the bottom. |
@@ -53,6 +53,9 @@ Each screen is one physical panel (or one image URL). **Add screen** asks for:
 - **Panel:** leave it on *Automatic*. Paperboard then follows the model the device reports,
   from 58 TRMNL models plus Kindle and BYOD panels. Pick a model only for a client that
   doesn't report one.
+- **Image rotation:** adds a clockwise rotation of 0°, 90°, 180° or 270° to the panel
+  profile's built-in rotation. Use it to correct the image orientation for clients such as
+  Kindle screensavers.
 - **Layout:** a dropdown of the bundled layouts and your own files from layer 3. You can also
   type a name, for a file you are about to create.
 - **Refresh interval:** overrides the integration's default for this screen.

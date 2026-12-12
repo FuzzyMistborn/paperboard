@@ -1,0 +1,4 @@
+name: hall
+default: tidslinjen
+schedule:
+  - {layout: tavlan, from: "06:30", to: "08:00", days: weekdays}

@@ -44,6 +44,21 @@ def test_entsoe_shape() -> None:
     assert series.points[1].end - series.points[1].start == dt.timedelta(hours=1)
 
 
+def test_entsoe_price_now_is_the_hour_covering_now_not_the_day_average() -> None:
+    """Issue #6: ENTSO-e's list sits on its average sensor; the state is not the price now."""
+    state = {"state": "0.25", "attributes": {"prices_today": [
+        {"time": "2026-11-08 11:00:00+01:00", "price": 0.2},
+        {"time": "2026-11-08 12:00:00+01:00", "price": 0.4},
+        {"time": "2026-11-08 13:00:00+01:00", "price": 0.15}]}}
+    assert from_state(state, NOW).current == 0.4
+
+
+def test_entsoe_price_now_falls_back_to_the_state_without_a_covering_hour() -> None:
+    state = {"state": "0.25", "attributes": {"prices_today": [
+        {"time": "2026-11-08T00:00:00+01:00", "price": 0.2}]}}
+    assert from_state(state, NOW).current == 0.25
+
+
 def test_core_service_mwh_to_kwh() -> None:
     resp = {"SE3": [{"start": "2026-11-08T00:00:00+01:00", "end": "2026-11-08T01:00:00+01:00",
                      "price": 1234.0}]}

@@ -36,6 +36,7 @@ class Snapshot:
     events: dict[str, list[dict[str, Any]]] = field(default_factory=dict)  # calendar -> events
     texts: dict[str, str] = field(default_factory=dict)  # template source -> rendered text
     home_name: str = ""  # hass.config.location_name
+    history: list[tuple[str, float]] = field(default_factory=list)  # chart_sensor (ISO, value)
 
     def role_state(self, role: str) -> dict[str, Any] | None:
         """State dict of the entity bound to a single role, or None."""

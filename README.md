@@ -35,11 +35,11 @@ Seven layouts are bundled. Each is a YAML file, and you can write your own.
 
 | | |
 |---|---|
-| **Timeline** (`tidslinjen`) — now, expected solar and price on one 24-hour axis, six days, energy | **Newspaper** (`tidningen`) — a newspaper page with a written headline; warning days invert |
+| **Timeline** (`tidslinjen`) — now, expected solar and price on one 24-hour axis, six days, energy | **Newspaper** (`tidningen`) — a newspaper page with a written headline, the temperature and rain forecast; warning days invert |
 | ![](docs/images/tidslinjen.png) | ![](docs/images/tidningen.png) |
-| **Bento** (`bento`) — tiles with a black hero | **Board** (`tavlan`) — the morning board: hour by hour with price |
+| **Bento** (`bento`) — tiles with a black hero; temperature and rain forecast | **Board** (`tavlan`) — the morning board: hour by hour with price |
 | ![](docs/images/bento.png) | ![](docs/images/tavlan.png) |
-| **TRMNL** (`trmnl`) — TRMNL's own visual language | **Almanac** (`almanackan`) — calendar first: the week with weather and events |
+| **TRMNL** (`trmnl`) — TRMNL's own visual language; weather, forecast and home | **Almanac** (`almanackan`) — calendar first: the week with weather and events |
 | ![](docs/images/trmnl.png) | ![](docs/images/almanackan.png) |
 | **Energy** (`energi`) — energy flow, price and expected solar stacked on one axis | **The same Timeline in a house with no entities at all** |
 | ![](docs/images/energi.png) | ![](docs/images/empty_house.png) |
@@ -83,6 +83,7 @@ short version:
    | Expected solar energy today | "Energy production today" from Forecast.Solar, Open-Meteo Solar Forecast or another integration that feeds the Energy dashboard (Solcast via its attributes): the hourly curve is read from the same integration |
    | Solar / grid / house / battery power, house energy today, battery charge | inverter and meter sensors. Tick **"Grid meter reports export as positive"** for Huawei-style meters. |
    | Rooms, calendars | any number of temperature sensors and calendars |
+   | Chart sensor (history) | any numeric sensor whose past hours a timeline chart shows (`series: [history]`) |
 2. **Screen:** **Add screen**. Pick a name and a layout. Leave **Panel** on *Automatic*: it
    follows the model the device reports, from 58 TRMNL models, Kindles and BYOD panels.
 3. **Pair:** press the screen's **Pair device** button. You then have **5 minutes**.
@@ -135,6 +136,8 @@ HA states + services (forecast, prices, solar, calendars)
 
 - **"I don't have a CO₂ sensor / solar panels / a battery."**
   - Nothing breaks: those sections are left out.
+  - Without an electricity price or solar forecast, the timeline chart shows the weather
+    forecast instead (temperature and rain, hour by hour), or any sensor's history.
   - A role bound to an entity that later disappears raises a Repairs issue.
 - **"The screen shows GAMMAL BILD / STALE IMAGE."**
   - The last render failed, and the last good image is being shown.

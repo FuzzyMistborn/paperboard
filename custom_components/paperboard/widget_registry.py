@@ -19,7 +19,7 @@ from .widgets import Rect, _ms
 from .widgets_agenda import agenda
 from .widgets_almanac import date_block, week
 from .widgets_flow import energy_flow
-from .widgets_series import axis_labels, night_shading, now_marker, price_chart, solar_chart
+from .widgets_series import SOURCES, axis_labels, night_shading, now_marker
 from .widgets_sky import sun_moon
 from .widgets_text import text_slot
 from .widgets_values import energy, kv_list, role_value, room_name, rooms, stat
@@ -178,6 +178,8 @@ def _now(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -> b
         if "dew_point" in attrs else None,
         "pressure": fmt.with_unit(attrs.get("pressure"), "hPa", 0, lang)
         if "pressure" in attrs else None,
+        "uv_index": fmt.number(attrs.get("uv_index"), 0, lang)
+        if "uv_index" in attrs else None,
         "rain_today": fmt.with_unit(role_value(snap, "rain_today")[0], "mm", 1, lang)
         if snap.roles.get("rain_today") else None,
     }
@@ -217,30 +219,27 @@ def _now(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -> b
 def _timeline(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -> bool:
     series = o.get("series", ["solar_forecast", "price"])
     p = t.px
-    axis = axis_for(snap, r, int(o.get("hours", 24)), p(42))
+    past = int(o.get("past_hours", 0))
+    axis = axis_for(snap, r, int(o.get("hours", 24)), p(42), past)
+    now = snap.now if past > 0 else None
     label_h = p(24)
-    drawable = {"solar_forecast": bool(snap.solar and snap.solar.hours),
-                "price": bool(snap.prices and snap.prices.points)}
-    present = [s for s in series if drawable.get(s)]
+    present = [s for s in series if s in SOURCES and SOURCES[s].available(snap)]
+    if not present:  # e.g. no price or solar here: fall back to the weather (B-126)
+        fallback = o.get("fallback", ["temperature", "precipitation"]) or []
+        present = [s for s in fallback if s in SOURCES and SOURCES[s].available(snap)]
     if not present:
         return False
-    # Solar a little shorter than price (estimate vs. money), in whichever order is listed.
-    weights = {"solar_forecast": 0.42, "price": 0.58}
-    total = sum(weights[s] for s in present)
+    total = sum(SOURCES[s].weight for s in present)
     top, avail = r.y, r.h - label_h
     if o.get("night", "dots") == "dots":
         night_shading(svg, snap, t, axis, top, top + avail, snap.lang)
     y = top + p(14)
     for name in present:
-        h = (avail - p(14)) * weights[name] / total
-        box = Rect(r.x, y, r.w, h - p(6))
-        if name == "solar_forecast":
-            solar_chart(svg, box, snap, m, t, axis)
-        else:
-            price_chart(svg, box, snap, m, t, axis, int(o.get("cheapest_hours", 2)))
+        h = (avail - p(14)) * SOURCES[name].weight / total
+        SOURCES[name].draw(svg, Rect(r.x, y, r.w, h - p(6)), snap, m, t, axis, o)
         y += h
-    now_marker(svg, axis, top + p(14), top + avail)
-    axis_labels(svg, axis, top + avail, t, snap.lang, int(o.get("tick_every", 3)))
+    now_marker(svg, axis, top + p(14), top + avail, now)
+    axis_labels(svg, axis, top + avail, t, snap.lang, int(o.get("tick_every", 3)), now)
     return True
 
 
@@ -328,7 +327,7 @@ def _agenda(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -
 def _text(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -> bool:
     return text_slot(svg, r, snap, m, t, o.get("template"), o.get("auto"),
                      str(o.get("size", "m")), bool(o.get("bold", True)),
-                     int(o.get("max_lines", 3)))
+                     int(o.get("max_lines", 3)), bool(o.get("fit", False)))
 
 
 @widget("hourly_strip")
@@ -384,6 +383,9 @@ def _now_grid(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict)
         elif key == "pressure" and "pressure" in attrs:
             cells.append((i18n.t(lang, "now_rows.pressure"),
                           fmt.with_unit(attrs.get("pressure"), "hPa", 0, lang)))
+        elif key == "uv_index" and "uv_index" in attrs:
+            cells.append((i18n.t(lang, "now_rows.uv_index"),
+                          fmt.number(attrs.get("uv_index"), 0, lang)))
         elif key == "rain_today" and snap.roles.get("rain_today"):
             cells.append((i18n.t(lang, "now_grid.rain_today"),
                           fmt.with_unit(role_value(snap, "rain_today")[0], "mm", 1, lang)))

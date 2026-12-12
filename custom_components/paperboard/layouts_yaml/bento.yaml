@@ -1,5 +1,6 @@
 # 03 Bento - rounded tiles with a black hero, with the owner's changes from 2026-11-08:
-# no "mot igår" (more room under the big temperature), expected solar today under ENERGI.
+# no "mot igår" (more room under the big temperature). Since 0.3.0 a weather layout: the two
+# middle tiles show the forecast temperature and rain (owner 2026-12-01), not price and solar.
 name: bento
 title: Bento
 grid:
@@ -21,8 +22,10 @@ widgets:
   - {type: tomorrow, area: tom, options: {hour: 7}}
   - type: timeline
     area: el
-    options: {hours: 14, series: [price], cheapest_hours: 2, night: none, tick_every: 4}
-  - {type: energy, area: en, options: {rows: [solar_expected_today, solar_now, house_now, battery]}}
+    options: {hours: 14, series: [temperature], fallback: [], night: none, tick_every: 4}
+  - type: timeline
+    area: en
+    options: {hours: 14, series: [precipitation], fallback: [], night: none, tick_every: 4}
   - {type: sun_moon, area: sky, options: {show: sun}}
   - {type: rooms, area: rooms, options: {title: {key: section.indoor_caps}, columns: 2}}
   - {type: agenda, area: cal, options: {days: 5}}

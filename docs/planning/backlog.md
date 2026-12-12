@@ -1,6 +1,6 @@
 # Backlog — paperboard
 
-Next ID: **B-119**
+Next ID: **B-139**
 
 **Sources:**
       Measured 18:05 on ha-host: a **warm** render takes **1,149 ms** (the max was 3,674 ms
@@ -189,6 +189,80 @@ optional swedish", "we need this in next version, it can be 0.2.0".
       or task.
 - [x] **B-116 · decision: release 0.2.0** · owner 2026-11-09: "0.1.2 was never pushed, merge it into 0.2.0"; bumped and tagged locally, owner pushes · 1h · prio P1 · needs: B-115 · src: owner
       Version bump and tag by Claude; push, release and HACS check by the owner.
+
+## Next — Chart data sources (goal: the charts are useful in a home without solar, a battery or an hourly electricity price)
+
+- [x] **B-119 · Any data series as the base of a chart** · epic, done 2026-11-30 in Sprint 06 (B-120..B-127); release is the owner's · prio P1 · src: owner 2026-11-30
+      Owner 2026-11-30: "allow different types of datasources for the different graphs, today it's
+      mostly solar/electricy priced graphs, but for people that doesn't have solar/batteries or pay a
+      flat price for the electricity we should allow for other data to be the base for the graphs.
+      like temperature, expected rain etc."
+      Today the shared time-axis charts are built for the `price` and solar forecast roles
+      (`docs/design/data-sources.md`). Wanted: each chart's series is chosen per layout from a set
+      of source types, at least: outdoor temperature (history + forecast), precipitation
+      (forecast/nowcast), and any numeric sensor's history; price and solar stay options. A home
+      that binds none of them still gets a sensible chart, or the area falls back cleanly.
+      To decide at grooming: the source types for the first cut, how a layout names its series,
+      config-flow UX, and defaults when price/solar are absent.
+      **Split 2026-11-30 (B-120..B-127), tagged NOWAIT: no owner action needed until release.** Verified in code:
+      the chart widget already takes `series: [...]` per layout (`widget_registry.py:218`, layouts `tidslinjen`,
+      `energi`, `bento`, `trmnl`, `tidningen`), drawable today: `price`, `solar_forecast`; the weather role's
+      hourly forecast is already cached (`data.py` ForecastCache), so temperature and precipitation need no new
+      fetch; sensor history needs a new recorder read (executor, cached).
+- [x] **B-120 · Design note: chart series sources** · 2h · prio P1 · src: B-119 · NOWAIT
+      Answers B-119's grooming questions in `docs/design/data-sources.md`: first cut = `price`, `solar_forecast`,
+      `temperature_forecast`, `precipitation_forecast`, `sensor_history`; layout syntax (a string id, or
+      `{source: sensor_history, role: chart_sensor}`); config-flow roles; defaults without price/solar; how two
+      units share one time axis. DoD: note committed, every later row below matches it.
+- [x] **B-121 · Series-source registry** · 4h · prio P1 · src: B-119 · NOWAIT
+      Replace the hard-wired `price_chart`/`solar_chart` choice with a registry of sources returning one
+      `TimeSeries` (points, unit, style: line/bars/step). Price and solar move onto it with unchanged golden images.
+      DoD: suite green, goldens byte-identical.
+- [x] **B-122 · Temperature forecast series** · 3h · prio P1 · src: B-119 · NOWAIT
+      From the weather role's hourly forecast; line with min/max labels; °C/°F from HA units. DoD: golden image +
+      a test for a missing forecast (area drops cleanly).
+- [x] **B-123 · Precipitation forecast series** · 3h · prio P1 · src: B-119 · NOWAIT
+      Hourly precipitation as bars (mm or in), probability as an option where the forecast has it; zero-rain day
+      draws a flat baseline with a "no rain" label, not an empty box. DoD: goldens for rain and no-rain days.
+- [x] **B-124 · Sensor history series** · 4h · prio P1 · src: B-119 · NOWAIT
+      Any numeric sensor bound to a new role, past N hours from the recorder (executor job, cached per render
+      period, non-numeric states skipped); drawn up to "now" on the shared axis. DoD: tests with a fake recorder;
+      no event-loop blocking (checked with HA's debug mode in the test harness).
+- [x] **B-125 · Two units on one axis** · 3h · prio P1 · src: B-119 · NOWAIT
+      Left and right scale labels when two series differ in unit (e.g. price + temperature); same unit shares one
+      scale. DoD: goldens for price+temperature and temperature+precipitation.
+- [x] **B-126 · Defaults and config flow** · 3h · prio P1 · src: B-119 · NOWAIT
+      Bundled layouts default to `[solar_forecast, price]` but fall back to `[temperature_forecast,
+      precipitation_forecast]` when neither is bound; options-flow selector for the history role; EN + SV strings.
+      DoD: an empty-house fixture renders a temperature/rain chart; the i18n test passes.
+- [x] **B-127 · Docs and release notes** · 1h · prio P1 · src: B-119 · NOWAIT
+      README chart section, `data-sources.md`, CHANGELOG under Unreleased. Release itself is an owner decision.
+
+## Next — Pre-release testing (goal: the repo version is proven on the owner's real data and HA version before the owner releases it)
+
+Owner 2026-11-30 21:15: "do more testing on paperboard". HA runs 0.2.2; the repo has two sprints more (14 files differ).
+- [x] **B-128 · Suite on the production HA version** · 1h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      Tests pin HA 2026.11.0; production runs 2026.11.3. Run the whole suite in a scratch venv on 2026.11.3. DoD: same pass count, or each difference explained.
+- [x] **B-129 · Live-states render matrix** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      Read (only) today's states and forecasts from the owner's HA; render every built-in layout for every panel profile in EN and SV with the repo code. DoD: no exception, every frame within the render budget, a contact sheet checked by eye.
+- [x] **B-130 · Degradation fuzz** · 3h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      For every layout and every role: entity missing, `unavailable`, `unknown`, non-numeric, extreme numbers, empty forecast. DoD: no exception in any combination; failures become tests.
+- [x] **B-131 · Upgrade from 0.2.2** · 2h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      The config entry, subentries and options as 0.2.2 stored them on the owner's HA (read-only copy, tokens removed) load in the repo version. DoD: a test with that shape passes; no migration error.
+- [x] **B-132 · Staging soak** · 4h · prio P1 · src: owner 2026-11-30 · NOWAIT
+      A throwaway HA 2026.11.3 container on a local machine with the repo integration, a fake TRMNL polling the device API for 30 min. DoD: render times, event-loop warnings and log errors measured; container removed.
+- [x] **B-133 · Coverage gaps** · 3h · prio P2 · src: owner 2026-11-30 · NOWAIT
+      Coverage report (scratch venv); tests for the largest untested branches in the request paths. DoD: report in the sprint notes, new tests pass.
+- [x] **B-135 · Pixel fonts scale by whole multiples on big panels** · 1h · prio P1 · src: B-129
+      The code picked the nearest native size (max 21 px), so on a 3.1x panel every pixel-font label was 45 % of its intended size; layout-schema.md says integer upscaling. Fixed: `style.pixel_size`, semibold offset of one font pixel. Only the TRMNL X golden changed.
+- [ ] **B-138 · Bento's forecast row clips the low temperatures on a 400x240 panel** · 1h · prio P3 · src: B-136
+      Playdate only: the bottom row is too short for icon + high + low at scale 0.5; the font is not the cause.
+- [x] **B-136 · Text overflow on panels smaller than 800x480** · 2h · prio P3 · src: B-129
+      Playdate (400x240): pixel fonts cannot go below 12 px, so at scale 0.5 labels truncate ("Vi…"), the chart's sunset label is clipped and energy rows overlap. Options: Inter below the smallest pixel size, or drop rows that do not fit. **Owner 2026-12-01: "a" → Inter below the smallest pixel size.** Done 2026-12-01: `Theme.text` uses Inter (≥ 8 px) when the pixel size would be under 10.8 px; 792x528 stays pixel. Checked by eye on Playdate, Inkplate 6 and Waveshare 5.8 for all 7 layouts. Left: on Playdate, Bento's forecast row clips the low temperatures (row height, not font) → B-138.
+- [x] **B-137 · History series missed the newest point** · 1h · prio P1 · src: B-133
+      The state-change re-read ran before the recorder committed the change (commit interval 1–5 s), so the latest value appeared only at the next 10-min read. Now appended from the event; the 10-min read still reloads the window.
+- [x] **B-134 · Release checklist** · 1h · prio P1 · src: B-128..B-133 · NOWAIT
+      Results and what the owner checks before tagging. DoD: one page in docs/planning.
 
 ## Cross-cutting
 

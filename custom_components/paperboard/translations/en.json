@@ -51,6 +51,7 @@
           "house_energy_today": "House energy today",
           "battery_soc": "Home battery charge",
           "battery_power": "Home battery power",
+          "chart_sensor": "Chart sensor (history)",
           "sun": "Sun",
           "rooms": "Room temperatures",
           "calendars": "Calendars",
@@ -71,6 +72,7 @@
           "house_energy_today": "The house's consumption so far today (kWh): a daily total that resets at midnight.",
           "battery_soc": "Home battery state of charge (%, 0–100).",
           "battery_power": "Home battery power right now (W or kW), charging or discharging. Either sign convention works: the size is shown.",
+          "chart_sensor": "Any numeric sensor whose past hours a timeline chart can show (series: history), e.g. outdoor temperature or indoor humidity.",
           "sun": "The sun entity (normally sun.sun): sunrise, sunset and the night shading on the time axis.",
           "rooms": "Indoor temperature sensors (°C), one per room, shown as a list or a status line.",
           "calendars": "Calendar entities whose events are shown in the agenda and the week view.",
@@ -93,10 +95,12 @@
             "name": "Name",
             "profile": "Panel",
             "layout": "Layout",
+            "rotation": "Image rotation",
             "refresh_rate": "Refresh interval"
           },
           "data_description": {
-            "layout": "Pick a bundled layout or one of your own files from /config/paperboard/, or type a name. A schedule file switches layouts by time of day."
+            "layout": "Pick a bundled layout or one of your own files from /config/paperboard/, or type a name. A schedule file switches layouts by time of day.",
+            "rotation": "Additional clockwise rotation applied to the generated image. Panel presets may also apply their built-in rotation."
           }
         },
         "reconfigure": {
@@ -106,10 +110,12 @@
             "name": "Name",
             "profile": "Panel",
             "layout": "Layout",
+            "rotation": "Image rotation",
             "refresh_rate": "Refresh interval"
           },
           "data_description": {
-            "layout": "Pick a bundled layout or one of your own files from /config/paperboard/, or type a name. A schedule file switches layouts by time of day."
+            "layout": "Pick a bundled layout or one of your own files from /config/paperboard/, or type a name. A schedule file switches layouts by time of day.",
+            "rotation": "Additional clockwise rotation applied to the generated image. Panel presets may also apply their built-in rotation."
           }
         }
       },
@@ -125,6 +131,7 @@
     "profile": {
       "options": {
         "auto": "Automatic (from the device)",
+        "amazon_kindle_5": "Amazon Kindle 5 (800×600, 8-bit)",
         "amazon_kindle_2024": "Amazon Kindle 2024 (1400×840, 8-bit)",
         "amazon_kindle_7": "Amazon Kindle 7 (800×600, 8-bit)",
         "amazon_kindle_oasis_2": "Amazon Kindle Oasis 2 (1680×1264, 8-bit)",

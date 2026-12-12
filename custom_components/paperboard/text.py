@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .fonts import PIXEL_SEMIBOLD, FontRegistry
+from .fonts import PIXEL_SEMIBOLD, FontRegistry, pixel_unit
 
 ELLIPSIS = "…"
 SAFETY = 1.0
@@ -37,7 +37,7 @@ class Measurer:
             self._cache[style] = font
         width = font.getlength(text)  # type: ignore[attr-defined]
         if text and style.weight == PIXEL_SEMIBOLD and style.family.startswith("TRMNL"):
-            width += 1  # the second, offset copy (fonts.PIXEL_SEMIBOLD)
+            width += pixel_unit(style.family, style.size)  # the offset copy (PIXEL_SEMIBOLD)
         return width
 
     def fits(self, text: str, style: TextStyle, max_width: float) -> bool:

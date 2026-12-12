@@ -51,6 +51,7 @@
           "house_energy_today": "Huset idag",
           "battery_soc": "Hembatteriets laddning",
           "battery_power": "Hembatteriets effekt",
+          "chart_sensor": "Diagramsensor (historik)",
           "sun": "Sol",
           "rooms": "Rumstemperaturer",
           "calendars": "Kalendrar",
@@ -71,6 +72,7 @@
           "house_energy_today": "Husets förbrukning hittills idag (kWh): en dagssumma som nollställs vid midnatt.",
           "battery_soc": "Hembatteriets laddnivå (%, 0–100).",
           "battery_power": "Hembatteriets effekt just nu (W eller kW), laddning eller urladdning. Båda teckenkonventionerna fungerar: storleken visas.",
+          "chart_sensor": "Valfri numerisk sensor vars senaste timmar ett tidslinjediagram kan visa (series: history), t.ex. utetemperatur eller luftfuktighet inne.",
           "sun": "Solentiteten (normalt sun.sun): soluppgång, solnedgång och nattskuggningen på tidsaxeln.",
           "rooms": "Inomhustemperaturgivare (°C), en per rum, visas som lista eller statusrad.",
           "calendars": "Kalenderentiteter vars händelser visas i agendan och veckovyn.",
@@ -93,10 +95,12 @@
             "name": "Namn",
             "profile": "Panel",
             "layout": "Layout",
+            "rotation": "Bildrotation",
             "refresh_rate": "Uppdateringsintervall"
           },
           "data_description": {
-            "layout": "Välj en medföljande layout eller en av dina egna filer i /config/paperboard/, eller skriv ett namn. En schemafil byter layout efter tid på dygnet."
+            "layout": "Välj en medföljande layout eller en av dina egna filer i /config/paperboard/, eller skriv ett namn. En schemafil byter layout efter tid på dygnet.",
+            "rotation": "Extra medurs rotation av den genererade bilden. Panelprofiler kan också ha en inbyggd rotation."
           }
         },
         "reconfigure": {
@@ -106,10 +110,12 @@
             "name": "Namn",
             "profile": "Panel",
             "layout": "Layout",
+            "rotation": "Bildrotation",
             "refresh_rate": "Uppdateringsintervall"
           },
           "data_description": {
-            "layout": "Välj en medföljande layout eller en av dina egna filer i /config/paperboard/, eller skriv ett namn. En schemafil byter layout efter tid på dygnet."
+            "layout": "Välj en medföljande layout eller en av dina egna filer i /config/paperboard/, eller skriv ett namn. En schemafil byter layout efter tid på dygnet.",
+            "rotation": "Extra medurs rotation av den genererade bilden. Panelprofiler kan också ha en inbyggd rotation."
           }
         }
       },
@@ -125,6 +131,7 @@
     "profile": {
       "options": {
         "auto": "Automatiskt (från enheten)",
+        "amazon_kindle_5": "Amazon Kindle 5 (800×600, 8-bit)",
         "amazon_kindle_2024": "Amazon Kindle 2024 (1400×840, 8-bit)",
         "amazon_kindle_7": "Amazon Kindle 7 (800×600, 8-bit)",
         "amazon_kindle_oasis_2": "Amazon Kindle Oasis 2 (1680×1264, 8-bit)",

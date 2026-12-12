@@ -1,6 +1,7 @@
 """Type scale and bit-depth-aware style tokens (docs/design/layout-schema.md).
 
-Small text uses the TRMNL pixel fonts at their native sizes only; large numerals use Inter.
+Small text uses the TRMNL pixel fonts at their native sizes (or whole multiples); large
+numerals use Inter, and so does small text on panels where it would be under 12 px.
 Greys exist only on >=2-bit panels; on 1-bit they become patterns that survive thresholding.
 """
 
@@ -13,6 +14,9 @@ from .svg import BLACK, WHITE
 from .text import TextStyle
 
 PIXEL_SIZES = (12, 16, 21)
+# Below the smallest pixel font, small text switches to Inter at its true size (B-136, owner
+# 2026-12-01), never smaller than this: 12 px pixel text on a 400x240 panel overflowed.
+INTER_MIN_PX = 8
 SCALE: dict[str, tuple[str, int]] = {
     "xs": ("TRMNL12", 12), "s": ("TRMNL16", 16), "m": ("TRMNL21", 21),
     "l": ("Inter", 26), "xl": ("Inter", 38), "xxl": ("Inter", 58), "hero": ("Inter", 74),
@@ -20,6 +24,13 @@ SCALE: dict[str, tuple[str, int]] = {
 # "regular" is SemiBold and PIXEL_SEMIBOLD since 2026-11-09: Medium and the 1 px pixel-font
 # strokes read too thin on the panel (owner: "halfway" to bold).
 INTER_WEIGHTS = {"regular": 600, "bold": 700, "heavy": 800}
+
+
+def pixel_size(target: float) -> tuple[int, int]:
+    """The pixel font and integer multiple closest to `target` px (layout-schema.md: pixel
+    fonts never scale fractionally). Ties go to the smaller multiple, then the smaller font."""
+    return min(((n, k) for n in PIXEL_SIZES for k in range(1, 9)),
+               key=lambda nk: (abs(nk[0] * nk[1] - target), nk[1], nk[0]))
 
 
 @dataclass(frozen=True)
@@ -33,8 +44,11 @@ class Theme:
         family, px = SCALE[size]
         if family.startswith("TRMNL"):
             target = px * self.scale_factor
-            native = min(PIXEL_SIZES, key=lambda n: abs(n - target))
-            return TextStyle(f"TRMNL{native}", 700 if bold else PIXEL_SEMIBOLD, native)
+            if target < PIXEL_SIZES[0] * 0.9:  # 10 % over is fine (792x528 stays pixel)
+                return TextStyle("Inter", INTER_WEIGHTS["bold" if bold else "regular"],
+                                 max(INTER_MIN_PX, round(target)))
+            native, times = pixel_size(target)
+            return TextStyle(f"TRMNL{native}", 700 if bold else PIXEL_SEMIBOLD, native * times)
         return TextStyle(family, INTER_WEIGHTS["bold" if bold else "regular"],
                          round(px * self.scale_factor))
 

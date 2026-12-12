@@ -1,5 +1,6 @@
 # 02 Tidningen - newspaper layout, with the owner's changes from 2026-11-08:
-# "Sol idag förväntat" under ENERGI; in the forecast row wind/rain only appear for strong wind
+# since 0.3.0 a weather page: the forecast temperature and rain (owner 2026-12-01) instead of
+# price and solar, and the calendar under the rooms; in the forecast row wind/rain only appear for strong wind
 # or heavy rain, and that day's cell is inverted (daily widget thresholds).
 name: tidningen
 title: Tidningen
@@ -17,17 +18,12 @@ widgets:
   - type: now
     area: weather
     height: 196
-    options: {rows: [indoor, wind, humidity]}
+    options: {rows: [indoor, rain_today, wind]}
   - {type: text, area: weather, options: {auto: headline, size: m, max_lines: 2}}
   - type: timeline
     area: el
-    height: 170
-    options: {hours: 24, series: [price], cheapest_hours: 2, night: none, tick_every: 6}
-  - type: energy
-    area: el
-    options: {rows: [price_now], title: false}
+    options: {hours: 24, series: [temperature, precipitation], fallback: [], night: none,
+              tick_every: 6}
   - {type: rooms, area: home, height: 150, options: {title: {key: section.home_caps}, columns: 1}}
-  - type: energy
-    area: home
-    options: {rows: [solar_expected_today, solar_now, house_now, battery]}
+  - {type: agenda, area: home, options: {days: 3, title: false}}
   - {type: daily, area: days, options: {days: 6, warn_gust_ms: 14, warn_rain_mm: 10}}

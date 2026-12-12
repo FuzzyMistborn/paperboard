@@ -37,6 +37,11 @@ PIXEL_SEMIBOLD = 500
 PIXEL_FONT_SIZE = {"TRMNL12": 12, "TRMNL16": 16, "TRMNL21": 21}
 
 
+def pixel_unit(family: str, size: float) -> int:
+    """One font pixel in panel pixels: 1 at the native size, 2 at twice it (big panels)."""
+    return max(1, round(size / PIXEL_FONT_SIZE.get(family, size or 1)))
+
+
 @dataclass(frozen=True)
 class FontRegistry:
     """Paths for resvg plus file bytes for building Pillow fonts at any size."""
@@ -47,7 +52,7 @@ class FontRegistry:
     def pillow(self, family: str, weight: int, size: int) -> ImageFont.FreeTypeFont:
         """A Pillow font; cheap enough to call per measurement (no file I/O)."""
         if weight == PIXEL_SEMIBOLD and family.startswith("TRMNL"):
-            weight = 400  # same advances; Measurer adds the 1 px offset
+            weight = 400  # same advances; Measurer adds the one-font-pixel offset
         return ImageFont.truetype(BytesIO(self.data[(family, weight)]), size)
 
 

@@ -41,6 +41,10 @@ class ForecastCache:
     async def async_refresh(self) -> None:
         if not self.entity:
             return
+        if self.hass.states.get(self.entity) is None:
+            # Not loaded yet (HA start-up): asking now only logs "Referenced entities ...
+            # are missing". The state listener refreshes once the entity appears.
+            return
         for kind in FORECAST_TYPES:
             try:
                 resp = await self.hass.services.async_call(
@@ -66,12 +70,17 @@ class ForecastCache:
         def _stop() -> None:
             unsub_state()
             unsub_timer()
-            self._debouncer.async_cancel()
         return _stop
 
     @callback
-    def _changed(self, _event: Event[EventStateChangedData]) -> None:
-        self.hass.async_create_task(self._debouncer.async_call())
+    def _changed(self, event: Event[EventStateChangedData]) -> None:
+        """Append the new value from the event itself. Re-reading the recorder here returned
+        the history without it: the recorder commits seconds later (Sprint 07 T-06)."""
+        new = numeric_points([event.data["new_state"]] if event.data["new_state"] else [])
+        if not new:
+            return
+        cutoff = (dt_util.utcnow() - HISTORY_WINDOW).isoformat()
+        self.points = [p for p in self.points if p[0] >= cutoff and p[0] < new[0][0]] + new
 
     async def _tick(self, _now: dt.datetime) -> None:
         await self.async_refresh()
@@ -273,3 +282,72 @@ class CalendarCache:
 
     async def _tick(self, _now: dt.datetime) -> None:
         await self.async_refresh()
+
+
+HISTORY_WINDOW = dt.timedelta(hours=48)
+HISTORY_REFRESH = dt.timedelta(minutes=10)
+
+
+class HistoryCache:
+    """Past numeric states of the `chart_sensor` role, for `series: history` (B-124).
+
+    Read through the recorder's own history API, in the recorder's executor (the database
+    is never touched from the event loop). The one exception to "services only": core has
+    no service that returns state history. Without the recorder the series is simply absent.
+    """
+
+    def __init__(self, hass: HomeAssistant, entity: str | None) -> None:
+        self.hass, self.entity = hass, entity if isinstance(entity, str) else None
+        self.points: list[tuple[str, float]] = []  # (ISO time, value), oldest first
+
+    async def async_refresh(self) -> None:
+        if not self.entity:
+            return
+        end = dt_util.utcnow()
+        try:
+            from homeassistant.components.recorder import get_instance, history
+            instance = get_instance(self.hass)
+            found = await instance.async_add_executor_job(
+                history.state_changes_during_period, self.hass, end - HISTORY_WINDOW, end,
+                self.entity, True, False, None, True)
+        except (KeyError, ImportError, HomeAssistantError) as err:  # recorder not loaded
+            _LOGGER.debug("No history for %s: %s", self.entity, err)
+            return
+        self.points = numeric_points(found.get(self.entity, []))
+
+    @callback
+    def async_start(self) -> callback:
+        if not self.entity:
+            return lambda: None
+        unsub_state = async_track_state_change_event(self.hass, [self.entity], self._changed)
+        unsub_timer = async_track_time_interval(self.hass, self._tick, HISTORY_REFRESH)
+        self.hass.async_create_background_task(self.async_refresh(), "paperboard history")
+
+        def _stop() -> None:
+            unsub_state()
+            unsub_timer()
+        return _stop
+
+    @callback
+    def _changed(self, event: Event[EventStateChangedData]) -> None:
+        """Append the new value from the event itself. Re-reading the recorder here returned
+        the history without it: the recorder commits seconds later (Sprint 07 T-06)."""
+        new = numeric_points([event.data["new_state"]] if event.data["new_state"] else [])
+        if not new:
+            return
+        cutoff = (dt_util.utcnow() - HISTORY_WINDOW).isoformat()
+        self.points = [p for p in self.points if p[0] >= cutoff and p[0] < new[0][0]] + new
+
+    async def _tick(self, _now: dt.datetime) -> None:
+        await self.async_refresh()
+
+
+def numeric_points(states: list[Any]) -> list[tuple[str, float]]:
+    """(ISO last_changed, value) for numeric states; unavailable/unknown/text skipped."""
+    out = []
+    for st in states:
+        value = to_float(getattr(st, "state", None))
+        when = getattr(st, "last_changed", None)
+        if value is not None and when is not None:
+            out.append((when.isoformat(), value))
+    return out

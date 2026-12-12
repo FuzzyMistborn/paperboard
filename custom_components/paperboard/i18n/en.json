@@ -129,6 +129,7 @@
     "wind": "Wind",
     "dew_point": "Dew point",
     "pressure": "Pressure",
+    "uv_index": "UV index",
     "rain_today": "Rain today"
   },
   "footer": {
@@ -159,7 +160,12 @@
     "solar": "SOLAR",
     "now": "now",
     "sunset": "sunset",
-    "sunrise": "sunrise"
+    "sunrise": "sunrise",
+    "temperature": "TEMP",
+    "temperature_caption": "{low} to {high}",
+    "precipitation": "RAIN",
+    "precipitation_caption": "{total} in total",
+    "no_rain": "no rain expected"
   },
   "sky": {
     "sun": "SUN",
@@ -186,7 +192,7 @@
   },
   "section": {
     "weather": "Weather",
-    "power_and_sun": "Power & sun",
+    "forecast": "Forecast", "power_and_sun": "Power & sun",
     "home": "Home",
     "home_caps": "HOME",
     "indoor_caps": "INDOOR"

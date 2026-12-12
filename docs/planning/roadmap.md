@@ -1,9 +1,9 @@
 # Roadmap — paperboard
 
 ## Current position
-**Active sprint:** none (Sprint 05 closed 2026-11-09).
+**Active sprint:** none (Sprint 07 closed 2026-11-30).
 **Current ticket:** —.
-**Last completed:** Sprint 05 T-02.
+**Last completed:** Sprint 06 T-08.
 
 ## Sprints
 | Sprint | Goal | Status |
@@ -13,6 +13,8 @@
 | 03 | All designs as layouts, schedule, release readiness (phases 3–5 minus owner decisions) | done |
 | 04 | Internationalisation for 0.2.0: English default, optional Swedish, contributable languages | done |
 | 05 | English polish for 0.2.0: no cut-off labels, no flaky test | done |
+| 06 | Charts without solar or an hourly price: temperature, rain, sensor history, fallback | done |
+| 07 | Pre-release testing on live data, HA 2026.11.3, bad data, upgrade, soak | done |
 
 ## Go/no-go (Sprint 01 T-13, 2026-11-08)
 **GO.** Mockup 01 with the owner's changes was hand-built from the 2026-11-08 fixture and
