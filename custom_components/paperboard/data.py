@@ -127,8 +127,8 @@ class PriceProvider:
             try:
                 resp = await self.hass.services.async_call(
                     "nordpool", "get_prices_for_date",
-                    {"config_entry": self._core_entry, "date": day.isoformat(),
-                     "resolution": 15}, blocking=True, return_response=True)
+                    {"config_entry": self._core_entry, "date": day.isoformat()},
+                    blocking=True, return_response=True)
             except (HomeAssistantError, ValueError) as err:
                 _LOGGER.debug("No Nord Pool prices for %s: %s", day, err)
                 continue
