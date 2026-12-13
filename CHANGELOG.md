@@ -9,6 +9,8 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 - Solar forecast bars now fit the forecast interval, so 15- and 30-minute bars no longer
   overlap or extend past the chart edge.
+- Core Nord Pool prices appear again. Paperboard no longer sends the unsupported
+  `resolution` field when asking for today's and tomorrow's prices.
 
 ## [0.4.0] - 2026-12-12
 

@@ -79,13 +79,14 @@ def test_snapshot_roundtrip() -> None:
     assert PriceSnapshot.of(series).series() == series
 
 
-async def test_core_nordpool_provider(hass) -> None:
+async def test_core_nordpool_provider(hass, freezer) -> None:
     from homeassistant.core import SupportsResponse
     from homeassistant.helpers import entity_registry as er
     from pytest_homeassistant.common import MockConfigEntry
 
     from custom_components.paperboard.data import PriceProvider
 
+    freezer.move_to(NOW)
     np_entry = MockConfigEntry(domain="nordpool", data={"currency": "SEK", "areas": ["SE3"]})
     np_entry.add_to_hass(hass)
     er.async_get(hass).async_get_or_create("sensor", "nordpool", "se3_price",
@@ -94,18 +95,25 @@ async def test_core_nordpool_provider(hass) -> None:
     calls = []
 
     async def handler(call):
-        calls.append(call.data["date"])
-        day = call.data["date"]
-        return {"SE3": [{"start": f"{day}T00:00:00+01:00", "end": f"{day}T01:00:00+01:00",
-                         "price": 2000.0}]}
+        calls.append(call.data)
+        day = dt.datetime.fromisoformat(call.data["date"]).replace(tzinfo=dt.UTC)
+        step = dt.timedelta(minutes=15)
+        return {"SE3": [{"start": (day + i * step).isoformat(),
+                         "end": (day + (i + 1) * step).isoformat(), "price": price}
+                        for i, price in enumerate((2000, 1000, 3000, 4000) * 24)]}
 
     hass.services.async_register("nordpool", "get_prices_for_date", handler,
                                  supports_response=SupportsResponse.ONLY)
     provider = PriceProvider(hass, "sensor.se3_price")
     await provider.async_refresh()
     series = provider.series()
-    assert len(calls) == 2 and len(series.points) == 2
+    assert calls == [
+        {"config_entry": np_entry.entry_id, "date": "2026-11-08"},
+        {"config_entry": np_entry.entry_id, "date": "2026-11-09"},
+    ]
+    assert len(series.points) == 192
     assert series.points[0].value == 2.0 and series.unit == "SEK/kWh"
+    assert [point.value for point in series.hourly()] == [2.5] * 48
 
 
 async def test_hacs_nordpool_with_config_entry_reads_attributes(hass) -> None:
