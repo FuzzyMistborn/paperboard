@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Callable
 from dataclasses import dataclass
+from itertools import pairwise
 
 from . import fmt, i18n
 from .layouts import Snapshot
@@ -109,7 +110,7 @@ def now_marker(svg: Svg, axis: TimeAxis, y0: float, y1: float,
 
 def solar_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme,
                 axis: TimeAxis, label: str | None = None) -> bool:
-    """Expected production per hour as hatched bars (an estimate, not a measurement)."""
+    """Expected production per forecast interval as hatched bars."""
     hours = snap.solar.wh_at() if snap.solar else {}
     shown = {t: wh for t, wh in hours.items() if axis.contains(t) and wh > 0}
     if not shown:
@@ -118,8 +119,13 @@ def solar_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: The
     p = theme.px
     top, bottom = r.y + p(18), r.y + r.h
     peak = max(max(shown.values()), 200.0)  # flat days do not blow up to full height
+    # Solcast supplies Wh per half hour. Use the full series, including zeros and
+    # off-screen points, so a gap in production doesn't widen the bars.
+    interval = dt.timedelta(hours=1)
+    for start, end in pairwise(sorted(hours)):
+        interval = min(interval, end - start)
     for t, wh in shown.items():
-        x0, x1 = axis.x(t), axis.x(t + dt.timedelta(hours=1))
+        x0, x1 = axis.x(t), axis.clamp(axis.x(t + interval))
         h = (bottom - top) * wh / peak
         svg.rect(x0 + 1, bottom - h, x1 - x0 - 2, h, theme.estimate, stroke=theme.ink,
                  stroke_width=1)

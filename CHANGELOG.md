@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- Solar forecast bars now fit the forecast interval, so 15- and 30-minute bars no longer
+  overlap or extend past the chart edge.
+
 ## [0.4.0] - 2026-12-12
 
 ### Added

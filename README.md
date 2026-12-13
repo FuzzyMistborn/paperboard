@@ -80,7 +80,7 @@ short version:
    | Weather (forecast) | `weather.home` |
    | Outdoor / second temperature, feels-like, humidity, rain today | weather-station sensors |
    | Electricity price | Nord Pool (core or HACS), ENTSO-e |
-   | Expected solar energy today | "Energy production today" from Forecast.Solar, Open-Meteo Solar Forecast or another integration that feeds the Energy dashboard (Solcast via its attributes): the hourly curve is read from the same integration |
+   | Expected solar energy today | "Energy production today" from Forecast.Solar, Open-Meteo Solar Forecast, Solcast or another integration that feeds the Energy dashboard. The chart follows the forecast interval. |
    | Solar / grid / house / battery power, house energy today, battery charge | inverter and meter sensors. Tick **"Grid meter reports export as positive"** for Huawei-style meters. |
    | Rooms, calendars | any number of temperature sensors and calendars |
    | Chart sensor (history) | any numeric sensor whose past hours a timeline chart shows (`series: [history]`) |

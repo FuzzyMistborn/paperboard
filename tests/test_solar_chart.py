@@ -4,7 +4,10 @@ import datetime as dt
 import json
 import math
 from pathlib import Path
+from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
+
+import pytest
 
 from custom_components.paperboard.data import SolarSnapshot
 from custom_components.paperboard.fonts import FONT_DIR, load_fonts
@@ -58,6 +61,28 @@ def test_stack_golden() -> None:
     now_marker(svg, axis, 40, 380)
     axis_labels(svg, axis, 380, theme, "sv")
     assert_golden("solar_price_stack", render(str(svg), PanelProfile(), FONT_DIR).png)
+
+
+@pytest.mark.parametrize(("points", "expected"), [
+    ([(0, 100), (15, 150)], [(41, 23), (66, 23)]),
+    ([(0, 200), (30, 250), (150, 150)], [(41, 48), (91, 48), (291, 48)]),
+    ([(0, 200), (30, 0)], [(41, 48)]),  # zero production still gives the interval
+    ([(-30, 100), (0, 200)], [(41, 48)]),  # so does a point outside the axis
+    ([(0, 100), (60, 200)], [(41, 98), (141, 98)]),
+    ([(0, 100), (180, 200)], [(41, 98), (341, 98)]),  # keep the gap
+    ([(0, 100)], [(41, 98)]),
+    ([(210, 100)], [(391, 48)]),  # clip at the right edge
+])
+def test_solar_bar_intervals(points, expected) -> None:
+    """At 100 pixels per hour, each bar leaves one pixel on either side of its slot."""
+    axis = TimeAxis.from_now(NOW, 4, 40, 440)
+    solar = SolarSnapshot(hours=[((axis.start + dt.timedelta(minutes=m)).isoformat(), wh)
+                                 for m, wh in points])
+    svg = Svg(800, 480)
+    assert solar_chart(svg, Rect(8, 60, 432, 120), _snap(solar=solar),
+                       Measurer(load_fonts()), Theme(), axis)
+    bars = ElementTree.fromstring(str(svg)).findall("{*}rect[@fill='url(#hatch)']")
+    assert [(float(bar.attrib["x"]), float(bar.attrib["width"])) for bar in bars] == expected
 
 
 def test_solar_collapses_without_curve() -> None:

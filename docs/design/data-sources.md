@@ -31,7 +31,7 @@ PriceSeries(points=[PricePoint(start: datetime, end: datetime, value: float), ..
 
 ## Expected solar production (Sprint 02 T-11, 2026-11-08)
 
-**The owner wants "Sol idag förväntat" everywhere, and an hourly curve on the price time axis.**
+**The owner wants "Sol idag förväntat" everywhere, and a forecast curve on the price time axis.**
 
 **Source:** the HA **energy platform contract**, the same one the Energy dashboard uses. An
 integration that forecasts solar ships an `energy.py` with
@@ -51,7 +51,7 @@ core `energy` discovers it with
    `platform_mod = await integration.async_get_platform("energy")`. This is the public loader
    API, not the integration's internals.
 4. If `platform_mod` has `async_get_solar_forecast`, call it with that `config_entry_id` and get
-   hourly Wh.
+   Wh per interval. Bars use the shortest spacing between timestamps, up to one hour.
 5. Sum today's points for "expected today", unless the bound sensor itself is the daily total.
    Then the sensor's state wins, because it is the number the owner sees elsewhere.
 
