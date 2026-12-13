@@ -166,8 +166,8 @@ suite: pixel-exact golden images, the empty-house tests, and CI on x86-64 and aa
 
 ## Credits
 
-- **Device API, PNG/BMP encoders and battery curve:** ported from the author's own TRMNL BYOS
-  server (MIT).
+- **Device API, PNG/BMP encoders and battery curve:** ported from the author's own
+  [TRMNL BYOS server](https://github.com/the-louie/trmnl) (MIT).
 - **Prior art:** [cryptomilk/hass-eink-dashboard](https://github.com/cryptomilk/hass-eink-dashboard)
   showed that resvg inside Home Assistant works.
 - **Fonts:** TRMNL12/16/21 (© Heavyweight Digital Type Foundry) and Inter (© The Inter Project
