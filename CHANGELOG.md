@@ -6,11 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-14
+
 ### Fixed
 - Solar forecast bars now fit the forecast interval, so 15- and 30-minute bars no longer
-  overlap or extend past the chart edge.
+  overlap or extend past the chart edge (#7).
 - Core Nord Pool prices appear again. Paperboard no longer sends the unsupported
-  `resolution` field when asking for today's and tomorrow's prices.
+  `resolution` field when asking for today's and tomorrow's prices (#7).
 
 ## [0.4.0] - 2026-12-12
 
@@ -175,7 +177,8 @@ First public version.
   actually given to the device, so night schedules no longer trigger it.
 - Widget spacing scales on large panels such as the TRMNL X.
 
-[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/the-louie/paperboard/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/the-louie/paperboard/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/the-louie/paperboard/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/the-louie/paperboard/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/the-louie/paperboard/compare/v0.2.2...v0.3.0
