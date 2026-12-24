@@ -105,7 +105,7 @@
         "lightning-rainy": "Thunder and rain"
       },
       "dry": "dry",
-      "rain": "{mm} mm of rain",
+      "rain": "{amount} {unit} of rain",
       "degrees": "{lo} to {hi} degrees",
       "join": "{a} and {b}"
     },

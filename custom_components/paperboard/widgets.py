@@ -15,6 +15,7 @@ from .layouts import Snapshot
 from .style import Theme
 from .svg import BLACK, Svg
 from .text import Measurer
+from .units import TARGET, UNIT_ATTRS
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,13 @@ def _weather(snap: Snapshot) -> tuple[str | None, dict[str, Any]]:
     return None, {}
 
 
+def unit_of(snap: Snapshot, quantity: str) -> str:
+    """Display unit of a weather quantity ('temperature', 'wind', 'precipitation',
+    'pressure'): what the (already converted) weather entity reports, else the unit system's."""
+    label = _weather(snap)[1].get(UNIT_ATTRS[quantity])
+    return str(label or TARGET[snap.unit_system][quantity])
+
+
 def _ms(value: object, unit: str | None) -> float | None:
     """Wind speed to m/s from HA's wind_speed_unit."""
     v = fmt.to_float(value)
@@ -47,11 +55,14 @@ def now_block(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, lang: str = 
     p = t.px
     condition, attrs = _weather(snap)
     temp = attrs.get("temperature")
+    pressure_unit = str(attrs.get("pressure_unit") or "hPa")
     rows = [
         (i18n.t(lang, "now.humidity"), fmt.with_unit(attrs.get("humidity"), "%", 0, lang)),
         (i18n.t(lang, "now.wind"), _wind(attrs, lang)),
         (i18n.t(lang, "now.dew"), fmt.with_unit(attrs.get("dew_point"), "°", 1, lang)),
-        (i18n.t(lang, "now.pressure"), fmt.with_unit(attrs.get("pressure"), "hPa", 0, lang)),
+        (i18n.t(lang, "now.pressure"),
+         fmt.with_unit(attrs.get("pressure"), pressure_unit, 2 if pressure_unit == "inHg" else 0,
+                       lang)),
     ]
     rows = [(k, v) for k, v in rows if v != fmt.MISSING]
     if fmt.to_float(temp) is None and condition is None and not rows:
@@ -74,13 +85,13 @@ def now_block(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, lang: str = 
 
 def _wind(attrs: dict[str, Any], lang: str) -> str:
     unit = attrs.get("wind_speed_unit")
-    speed, gust = _ms(attrs.get("wind_speed"), unit), _ms(attrs.get("wind_gust_speed"), unit)
+    speed, gust = fmt.to_float(attrs.get("wind_speed")), fmt.to_float(attrs.get("wind_gust_speed"))
     if speed is None:
         return fmt.MISSING
     text = f"{fmt.number(speed, 1, lang)}"
     if gust is not None:
         text += f" ({fmt.number(gust, 1, lang)})"
-    return text + " m/s"
+    return f"{text} {unit or 'm/s'}"
 
 
 def footer(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, lang: str = "en",

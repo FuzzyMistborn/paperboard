@@ -6,11 +6,13 @@
         "description": "Konfigurera paperboard. Skärmar (e-ink-enheter) läggs till efteråt.",
         "data": {
           "base_url": "Bas-URL som enheterna når Home Assistant på",
-          "refresh_rate": "Standardintervall för uppdatering"
+          "refresh_rate": "Standardintervall för uppdatering",
+          "unit_system": "Enheter"
         },
         "data_description": {
           "base_url": "Använd LAN-adressen, t.ex. http://192.168.1.10:8123. Lämna tomt för Home Assistants interna URL.",
-          "refresh_rate": "Sekunder mellan enheternas anrop."
+          "refresh_rate": "Sekunder mellan enheternas anrop.",
+          "unit_system": "Metriskt (°C, m/s, mm) eller imperiskt (°F, mph, tum). Automatiskt följer Home Assistants enhetssystem."
         }
       }
     },
@@ -31,7 +33,11 @@
         "title": "Paperboard",
         "data": {
           "base_url": "Bas-URL som enheterna når Home Assistant på",
-          "refresh_rate": "Standardintervall för uppdatering"
+          "refresh_rate": "Standardintervall för uppdatering",
+          "unit_system": "Enheter"
+        },
+        "data_description": {
+          "unit_system": "Metriskt (°C, m/s, mm) eller imperiskt (°F, mph, tum). Automatiskt följer Home Assistants enhetssystem."
         }
       },
       "roles": {
@@ -190,6 +196,13 @@
         "waveshare_7_5_bwry": "Waveshare 7.5\" B/W/R/Y (800×480, 1-bit)",
         "xteink_x3": "Xteink X3 (792×528, 2-bit)",
         "xteink_x4": "Xteink X4 (800×480, 2-bit)"
+      }
+    },
+    "unit_system": {
+      "options": {
+        "auto": "Automatiskt (Home Assistants enhetssystem)",
+        "metric": "Metriskt (°C, m/s, mm)",
+        "imperial": "Imperiskt (°F, mph, tum)"
       }
     }
   },

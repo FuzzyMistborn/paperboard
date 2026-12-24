@@ -25,8 +25,10 @@ from .const import (
     CONF_REFRESH_RATE,
     CONF_ROLES,
     CONF_ROTATION,
+    CONF_UNIT_SYSTEM,
     DEFAULT_PROFILE,
     DEFAULT_REFRESH_RATE,
+    DEFAULT_UNIT_SYSTEM,
     DOMAIN,
     PROFILE_ALIASES,
     PROFILE_AUTO,
@@ -92,6 +94,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PaperboardConfigEntry) -
     store = DeviceStore(hass, entry.entry_id)
     await store.async_load()
     hub = HubRuntime(devices=store, base_url=entry.options.get(CONF_BASE_URL, ""),
+                     unit_system=entry.options.get(CONF_UNIT_SYSTEM, DEFAULT_UNIT_SYSTEM),
                      layouts=watcher, roles=dict(entry.options.get(CONF_ROLES, {})))
     entry.async_on_unload(RoleWatcher(hass, hub.roles).async_start())
     hub.forecasts = ForecastCache(hass, hub.roles.get("weather"))

@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A **Units** option on the hub (Configure → Hub settings): *Automatic* (follows Home Assistant's
+  unit system), *Metric* (°C, m/s, mm, hPa) or *Imperial* (°F, mph, in, inHg). Temperature, wind,
+  rain and pressure are converted from whatever unit the weather entity and the role sensors
+  report, so mixed sources work. A value in a unit paperboard doesn't know is shown as reported.
+
+### Changed
+- Wind and rain are no longer hard-coded to m/s and mm: the unit label follows the Units option.
+  The default (*Automatic*) behaves as before on a metric Home Assistant.
+
 ## [0.4.1] - 2026-12-14
 
 ### Fixed

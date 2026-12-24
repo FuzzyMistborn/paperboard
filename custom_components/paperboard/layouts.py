@@ -11,6 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import units
 from .fonts import PIXEL_SEMIBOLD
 from .svg import Svg
 from .text import Measurer, TextStyle
@@ -37,6 +38,17 @@ class Snapshot:
     texts: dict[str, str] = field(default_factory=dict)  # template source -> rendered text
     home_name: str = ""  # hass.config.location_name
     history: list[tuple[str, float]] = field(default_factory=list)  # chart_sensor (ISO, value)
+    unit_system: str = "metric"  # resolved: "metric" or "imperial" (units.py)
+
+    def __post_init__(self) -> None:
+        """Show the weather in the chosen unit system, whoever builds the snapshot.
+
+        The default (metric) shows wind in m/s, rain in mm and pressure in hPa whatever
+        units the weather entity reports; imperial shows mph, in and inHg."""
+        states, forecasts = units.localize(self.states, self.forecasts, self.roles,
+                                           self.unit_system)
+        object.__setattr__(self, "states", states)
+        object.__setattr__(self, "forecasts", forecasts)
 
     def role_state(self, role: str) -> dict[str, Any] | None:
         """State dict of the entity bound to a single role, or None."""

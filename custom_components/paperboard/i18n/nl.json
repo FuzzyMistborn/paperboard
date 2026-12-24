@@ -105,7 +105,7 @@
         "lightning-rainy": "Onweer en regen"
       },
       "dry": "droog",
-      "rain": "{mm} mm regen",
+      "rain": "{amount} {unit} regen",
       "degrees": "{lo} tot {hi} graden",
       "join": "{a} en {b}"
     },

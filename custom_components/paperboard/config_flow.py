@@ -42,10 +42,12 @@ from .const import (
     CONF_REFRESH_RATE,
     CONF_ROLES,
     CONF_ROTATION,
+    CONF_UNIT_SYSTEM,
     DEFAULT_LAYOUT,
     DEFAULT_PROFILE,
     DEFAULT_REFRESH_RATE,
     DEFAULT_ROTATION,
+    DEFAULT_UNIT_SYSTEM,
     DOMAIN,
     FLAG_ROLES,
     LIST_ROLES,
@@ -58,6 +60,7 @@ from .const import (
 from .layout_file import BUNDLED_DIR, load_all
 from .profiles import names as profile_names
 from .schema import vol
+from .units import SYSTEMS
 
 
 def _schema(defaults: dict[str, Any]) -> vol.Schema:
@@ -69,12 +72,18 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             NumberSelector(NumberSelectorConfig(min=MIN_REFRESH_RATE, max=MAX_REFRESH_RATE,
                                                 step=60, unit_of_measurement="s",
                                                 mode=NumberSelectorMode.BOX)),
+        vol.Required(CONF_UNIT_SYSTEM,
+                     default=defaults.get(CONF_UNIT_SYSTEM, DEFAULT_UNIT_SYSTEM)):
+            SelectSelector(SelectSelectorConfig(options=list(SYSTEMS),
+                                                mode=SelectSelectorMode.DROPDOWN,
+                                                translation_key="unit_system")),
     })
 
 
 def _clean(user_input: dict[str, Any]) -> dict[str, Any]:
     return {CONF_BASE_URL: (user_input.get(CONF_BASE_URL) or "").rstrip("/"),
-            CONF_REFRESH_RATE: int(user_input[CONF_REFRESH_RATE])}
+            CONF_REFRESH_RATE: int(user_input[CONF_REFRESH_RATE]),
+            CONF_UNIT_SYSTEM: user_input.get(CONF_UNIT_SYSTEM, DEFAULT_UNIT_SYSTEM)}
 
 
 class PaperboardConfigFlow(ConfigFlow, domain=DOMAIN):

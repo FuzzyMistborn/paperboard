@@ -8,7 +8,8 @@ from .layouts import Snapshot
 from .style import SCALE, Theme
 from .svg import Svg
 from .text import Measurer
-from .widgets import Rect
+from .units import decimals, to_base
+from .widgets import Rect, unit_of
 
 
 def auto_headline(snap: Snapshot) -> str:
@@ -22,8 +23,11 @@ def auto_headline(snap: Snapshot) -> str:
     if (cond := conditions.get(str(today.get("condition")))) is not None:
         parts.append(cond)
     rain = fmt.to_float(today.get("precipitation"))
-    parts.append(i18n.t(lang, "weather.prose.rain", mm=fmt.number(rain, 0, lang))
-                 if rain and rain >= 1 else i18n.t(lang, "weather.prose.dry"))
+    rain_unit = unit_of(snap, "precipitation")
+    rain_mm = to_base(rain, "precipitation", rain_unit)
+    parts.append(i18n.t(lang, "weather.prose.rain",
+                        amount=fmt.number(rain, decimals(rain_unit, 0), lang), unit=rain_unit)
+                 if rain_mm and rain_mm >= 1 else i18n.t(lang, "weather.prose.dry"))
     lo, hi = fmt.to_float(today.get("templow")), fmt.to_float(today.get("temperature"))
     if lo is not None and hi is not None:
         parts.append(i18n.t(lang, "weather.prose.degrees", lo=fmt.number(lo, 0, lang),

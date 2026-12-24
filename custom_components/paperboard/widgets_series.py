@@ -19,7 +19,7 @@ from .style import Theme
 from .svg import Svg
 from .text import Measurer
 from .timeaxis import TimeAxis
-from .widgets import Rect
+from .widgets import Rect, unit_of
 
 
 def _label(svg: Svg, r: Rect, title: str, unit: str, theme: Theme) -> None:
@@ -293,7 +293,8 @@ def precipitation_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, th
              if axis.contains(t) and t >= now]
     if not hours:
         return False
-    _label(svg, r, i18n.t(snap.lang, "chart.precipitation"), "mm", theme)
+    rain_unit = unit_of(snap, "precipitation")
+    _label(svg, r, i18n.t(snap.lang, "chart.precipitation"), rain_unit, theme)
     p = theme.px
     top, bottom = r.y + p(18), r.y + r.h
     total = sum(v for _, v in hours)
@@ -302,7 +303,8 @@ def precipitation_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, th
         svg.text(mid, (top + bottom) / 2 + p(4), i18n.t(snap.lang, "chart.no_rain"),
                  theme.text("xs"), "middle")
     else:
-        peak = max(max(v for _, v in hours), 2.0)  # drizzle stays low, not full height
+        # drizzle stays low, not full height (2 mm, or its equivalent in inches)
+        peak = max(max(v for _, v in hours), 2.0 / (25.4 if rain_unit == "in" else 1.0))
         for t, v in hours:
             if v <= 0:
                 continue
@@ -311,7 +313,8 @@ def precipitation_chart(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, th
             svg.rect(x0 + 2, bottom - h, x1 - x0 - 4, h, theme.ink)
         _caption(svg, r, axis, measure, theme, i18n.t(
             snap.lang, "chart.precipitation_caption",
-            total=fmt.with_unit(total, "mm", 1, snap.lang)))
+            total=fmt.with_unit(total, rain_unit, 2 if rain_unit == "in" else 1,
+                                snap.lang)))
     svg.line(axis.x0, bottom, axis.x1, bottom, 1)
     return True
 

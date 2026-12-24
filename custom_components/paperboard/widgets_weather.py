@@ -11,7 +11,8 @@ from .layouts import Snapshot
 from .style import Theme
 from .svg import Svg
 from .text import Measurer
-from .widgets import Rect, _ms
+from .units import decimals, to_base
+from .widgets import Rect, _ms, unit_of
 
 
 def _weather_attrs(snap: Snapshot) -> dict[str, Any]:
@@ -47,8 +48,10 @@ def daily(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme, da
         when = _when(item, snap)
         gust = _ms(item.get("wind_gust_speed", item.get("wind_speed")), unit)
         rain = fmt.to_float(item.get("precipitation"))
+        # Thresholds are metric; compare in mm whatever unit is displayed.
+        rain_mm = to_base(rain, "precipitation", unit_of(snap, "precipitation"))
         warn_wind = gust is not None and gust >= warn_gust_ms
-        warn_rain = rain is not None and rain >= warn_rain_mm
+        warn_rain = rain_mm is not None and rain_mm >= warn_rain_mm
         warn = warn_wind or warn_rain
         ink = theme.paper if warn else theme.ink
         if warn:
@@ -67,9 +70,11 @@ def daily(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme, da
                  theme.text("s"), "middle", ink)
         notes = []
         if warn_rain:
-            notes.append(f"{fmt.number(rain, 0, snap.lang)} mm")
+            rain_unit = unit_of(snap, "precipitation")
+            notes.append(f"{fmt.number(rain, decimals(rain_unit, 0), snap.lang)} {rain_unit}")
         if warn_wind:
-            notes.append(f"{fmt.number(gust, 0, snap.lang)} m/s")
+            shown = fmt.to_float(item.get("wind_gust_speed", item.get("wind_speed")))
+            notes.append(f"{fmt.number(shown, 0, snap.lang)} {unit_of(snap, 'wind')}")
         for j, note in enumerate(notes):
             svg.text(cx, ty + p(36) + j * p(15), note, theme.text("xs", bold=True), "middle", ink)
     return True
@@ -87,7 +92,8 @@ def hourly_table(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Th
              if (w := _when(i, snap)) is not None and w >= now_hour][:hours]
     if not items:
         return False
-    unit = _weather_attrs(snap).get("wind_speed_unit")
+    wind_unit = unit_of(snap, "wind")
+    rain_unit = unit_of(snap, "precipitation")
     prices = {p.start: p.value for p in snap.prices.series().hourly()} if snap.prices else {}
     has_rain = any("precipitation" in i for i in items)
     has_price = any(_when(i, snap) in prices for i in items)
@@ -137,11 +143,11 @@ def hourly_table(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Th
                          bold, anchor, ink)
             elif name == "rain":
                 rain = fmt.to_float(item.get("precipitation"))
-                svg.text(tx, base, fmt.number(rain, 1, snap.lang) if rain else "–", body,
-                         anchor, ink)
+                svg.text(tx, base, fmt.number(rain, decimals(rain_unit, 1), snap.lang)
+                         if rain else "–", body, anchor, ink)
             elif name == "wind":
-                svg.text(tx, base, fmt.with_unit(_ms(item.get("wind_speed"), unit), "m/s", 1,
-                                                 snap.lang), body, anchor, ink)
+                svg.text(tx, base, fmt.with_unit(fmt.to_float(item.get("wind_speed")),
+                                                 wind_unit, 1, snap.lang), body, anchor, ink)
             elif name == "price":
                 value = prices.get(when)
                 text = fmt.number(value, 2, snap.lang)

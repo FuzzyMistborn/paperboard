@@ -6,11 +6,13 @@
         "description": "Stel de Paperboard-hub in. Schermen (e-ink-apparaten) voeg je daarna toe.",
         "data": {
           "base_url": "Basis-URL waarmee apparaten Home Assistant bereiken",
-          "refresh_rate": "Standaard verversingsinterval"
+          "refresh_rate": "Standaard verversingsinterval",
+          "unit_system": "Eenheden"
         },
         "data_description": {
           "base_url": "Gebruik het LAN-adres, bijv. http://192.168.1.10:8123. Laat leeg om de interne URL van Home Assistant te gebruiken.",
-          "refresh_rate": "Seconden tussen twee check-ins van een apparaat."
+          "refresh_rate": "Seconden tussen twee check-ins van een apparaat.",
+          "unit_system": "Metrisch (°C, m/s, mm) of imperiaal (°F, mph, in). Automatisch volgt het eenhedenstelsel van Home Assistant."
         }
       }
     },
@@ -31,7 +33,11 @@
         "title": "Paperboard",
         "data": {
           "base_url": "Basis-URL waarmee apparaten Home Assistant bereiken",
-          "refresh_rate": "Standaard verversingsinterval"
+          "refresh_rate": "Standaard verversingsinterval",
+          "unit_system": "Eenheden"
+        },
+        "data_description": {
+          "unit_system": "Metrisch (°C, m/s, mm) of imperiaal (°F, mph, in). Automatisch volgt het eenhedenstelsel van Home Assistant."
         }
       },
       "roles": {
@@ -190,6 +196,13 @@
         "waveshare_7_5_bwry": "Waveshare 7.5\" B/W/R/Y (800×480, 1-bit)",
         "xteink_x3": "Xteink X3 (792×528, 2-bit)",
         "xteink_x4": "Xteink X4 (800×480, 2-bit)"
+      }
+    },
+    "unit_system": {
+      "options": {
+        "auto": "Automatisch (eenhedenstelsel van Home Assistant)",
+        "metric": "Metrisch (°C, m/s, mm)",
+        "imperial": "Imperiaal (°F, mph, in)"
       }
     }
   },

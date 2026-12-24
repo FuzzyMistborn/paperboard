@@ -15,7 +15,8 @@ from .layouts import Snapshot
 from .style import Theme
 from .svg import Svg
 from .text import Measurer
-from .widgets import Rect, _ms
+from .units import decimals
+from .widgets import Rect, unit_of
 from .widgets_agenda import agenda
 from .widgets_almanac import date_block, week
 from .widgets_flow import energy_flow
@@ -24,6 +25,11 @@ from .widgets_sky import sun_moon
 from .widgets_text import text_slot
 from .widgets_values import energy, kv_list, role_value, room_name, rooms, stat
 from .widgets_weather import _weather_attrs, daily, hourly_strip, hourly_table, tomorrow_at
+
+
+def _rain_today_unit(snap: Snapshot) -> str:
+    """The rain sensor's own unit (already converted to the chosen system)."""
+    return role_value(snap, "rain_today")[1] or unit_of(snap, "precipitation")
 
 
 def _weekday(lang: str, snap: Snapshot) -> str:
@@ -176,19 +182,22 @@ def _now(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict) -> b
                                   else attrs.get("humidity"), "%", 0, lang),
         "wind": None, "dew_point": fmt.with_unit(attrs.get("dew_point"), "°", 1, lang)
         if "dew_point" in attrs else None,
-        "pressure": fmt.with_unit(attrs.get("pressure"), "hPa", 0, lang)
+        "pressure": fmt.with_unit(attrs.get("pressure"), unit_of(snap, "pressure"),
+                                  2 if unit_of(snap, "pressure") == "inHg" else 0, lang)
         if "pressure" in attrs else None,
         "uv_index": fmt.number(attrs.get("uv_index"), 0, lang)
         if "uv_index" in attrs else None,
-        "rain_today": fmt.with_unit(role_value(snap, "rain_today")[0], "mm", 1, lang)
+        "rain_today": fmt.with_unit(role_value(snap, "rain_today")[0],
+                                    _rain_today_unit(snap),
+                                    decimals(_rain_today_unit(snap), 1), lang)
         if snap.roles.get("rain_today") else None,
     }
     unit = attrs.get("wind_speed_unit")
-    speed, gust = _ms(attrs.get("wind_speed"), unit), _ms(attrs.get("wind_gust_speed"), unit)
+    speed, gust = fmt.to_float(attrs.get("wind_speed")), fmt.to_float(attrs.get("wind_gust_speed"))
     if speed is not None:
         values["wind"] = (f"{fmt.number(speed, 1, lang)}"
                           + (f" ({fmt.number(gust, 1, lang)})" if gust is not None else "")
-                          + " m/s")
+                          + " " + (unit or unit_of(snap, "wind")))
     wanted = o.get("rows", ["feels_like", "indoor", "humidity", "wind", "rain_today"])
     rows = [(indoor_label if k == "indoor" else i18n.group(lang, "now_rows").get(k, k), values[k])
             for k in wanted if values.get(k) not in (None, fmt.MISSING)]
@@ -378,17 +387,21 @@ def _now_grid(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict)
             value = role_value(snap, "outdoor_humidity")[0] if snap.roles.get(
                 "outdoor_humidity") else attrs.get("humidity")
             cells.append((i18n.t(lang, "now_rows.humidity"), fmt.with_unit(value, "%", 0, lang)))
-        elif key == "wind" and (speed := _ms(attrs.get("wind_speed"), unit)) is not None:
-            cells.append((i18n.t(lang, "now_rows.wind"), f"{fmt.number(speed, 1, lang)} m/s"))
+        elif key == "wind" and (speed := fmt.to_float(attrs.get("wind_speed"))) is not None:
+            cells.append((i18n.t(lang, "now_rows.wind"),
+                          f"{fmt.number(speed, 1, lang)} {unit or unit_of(snap, 'wind')}"))
         elif key == "pressure" and "pressure" in attrs:
             cells.append((i18n.t(lang, "now_rows.pressure"),
-                          fmt.with_unit(attrs.get("pressure"), "hPa", 0, lang)))
+                          fmt.with_unit(attrs.get("pressure"), unit_of(snap, "pressure"),
+                                        2 if unit_of(snap, "pressure") == "inHg" else 0, lang)))
         elif key == "uv_index" and "uv_index" in attrs:
             cells.append((i18n.t(lang, "now_rows.uv_index"),
                           fmt.number(attrs.get("uv_index"), 0, lang)))
         elif key == "rain_today" and snap.roles.get("rain_today"):
             cells.append((i18n.t(lang, "now_grid.rain_today"),
-                          fmt.with_unit(role_value(snap, "rain_today")[0], "mm", 1, lang)))
+                          fmt.with_unit(role_value(snap, "rain_today")[0],
+                                        _rain_today_unit(snap),
+                                    decimals(_rain_today_unit(snap), 1), lang)))
         elif key == "tomorrow_07" and (item := _hourly_at(snap, target)) is not None:
             cells.append((i18n.t(lang, "now_grid.tomorrow_07"),
                           fmt.with_unit(item.get("temperature"), "°", 1, lang)))

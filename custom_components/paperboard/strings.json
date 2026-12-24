@@ -6,11 +6,13 @@
         "description": "Set up the paperboard hub. Screens (e-ink devices) are added afterwards.",
         "data": {
           "base_url": "Base URL devices use to reach Home Assistant",
-          "refresh_rate": "Default refresh interval"
+          "refresh_rate": "Default refresh interval",
+          "unit_system": "Units"
         },
         "data_description": {
           "base_url": "Use the LAN address, e.g. http://192.168.1.10:8123. Leave empty to use Home Assistant's internal URL.",
-          "refresh_rate": "Seconds between device check-ins."
+          "refresh_rate": "Seconds between device check-ins.",
+          "unit_system": "Metric (°C, m/s, mm) or imperial (°F, mph, in). Automatic follows Home Assistant's unit system."
         }
       }
     },
@@ -31,7 +33,11 @@
         "title": "Paperboard",
         "data": {
           "base_url": "Base URL devices use to reach Home Assistant",
-          "refresh_rate": "Default refresh interval"
+          "refresh_rate": "Default refresh interval",
+          "unit_system": "Units"
+        },
+        "data_description": {
+          "unit_system": "Metric (°C, m/s, mm) or imperial (°F, mph, in). Automatic follows Home Assistant's unit system."
         }
       },
       "roles": {
@@ -190,6 +196,13 @@
         "waveshare_7_5_bwry": "Waveshare 7.5\" B/W/R/Y (800×480, 1-bit)",
         "xteink_x3": "Xteink X3 (792×528, 2-bit)",
         "xteink_x4": "Xteink X4 (800×480, 2-bit)"
+      }
+    },
+    "unit_system": {
+      "options": {
+        "auto": "Automatic (Home Assistant's unit system)",
+        "metric": "Metric (°C, m/s, mm)",
+        "imperial": "Imperial (°F, mph, in)"
       }
     }
   },

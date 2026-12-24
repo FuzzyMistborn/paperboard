@@ -4,6 +4,8 @@ DOMAIN = "paperboard"
 
 CONF_BASE_URL = "base_url"
 CONF_REFRESH_RATE = "refresh_rate"
+CONF_UNIT_SYSTEM = "unit_system"  # auto | metric | imperial (units.py)
+DEFAULT_UNIT_SYSTEM = "auto"  # follow Home Assistant's own unit system
 
 DEFAULT_REFRESH_RATE = 900  # seconds; what the owner's device runs today
 MIN_REFRESH_RATE = 60

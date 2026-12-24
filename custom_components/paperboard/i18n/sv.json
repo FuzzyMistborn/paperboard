@@ -105,7 +105,7 @@
         "lightning-rainy": "Åska och regn"
       },
       "dry": "uppehåll",
-      "rain": "{mm} mm regn",
+      "rain": "{amount} {unit} regn",
       "degrees": "{lo}–{hi} grader",
       "join": "{a} och {b}"
     },

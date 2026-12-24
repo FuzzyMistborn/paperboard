@@ -78,6 +78,7 @@ class HubRuntime:
     screens: dict[str, ScreenRuntime] = field(default_factory=dict)
     renderers: dict[str, Any] = field(default_factory=dict)  # subentry id -> ScreenRenderer
     base_url: str = ""
+    unit_system: str = "auto"  # auto | metric | imperial
     layouts: Any = None  # LayoutWatcher
     roles: dict[str, Any] = field(default_factory=dict)  # role -> entity id (or list)
     forecasts: Any = None  # data.ForecastCache

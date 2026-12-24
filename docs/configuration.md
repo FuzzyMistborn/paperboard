@@ -15,6 +15,10 @@ third is optional YAML files for anything the forms can't express.
 - **Base URL:** the address your panels use to reach Home Assistant. Use the LAN address
   (e.g. `http://192.168.1.10:8123`), not a cloud URL: pairing only works from the local
   network.
+- **Units:** *Automatic* follows Home Assistant's unit system (Settings → System → General).
+  *Metric* shows °C, m/s, mm and hPa; *Imperial* shows °F, mph, in and inHg. Values are converted
+  from the unit each entity reports, so a metric weather entity can feed an imperial screen.
+  Warning thresholds (strong gusts, heavy rain) stay metric and apply in either system.
 - **Default refresh interval:** how often a panel asks for a new image, in seconds.
   Screens can override it.
 

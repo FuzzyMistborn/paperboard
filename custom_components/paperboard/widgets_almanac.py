@@ -10,7 +10,8 @@ from .layouts import Snapshot
 from .style import Theme
 from .svg import Svg
 from .text import Measurer
-from .widgets import Rect
+from .units import decimals
+from .widgets import Rect, unit_of
 from .widgets_agenda import _start
 from .widgets_weather import _when
 
@@ -88,7 +89,9 @@ def week(svg: Svg, r: Rect, snap: Snapshot, measure: Measurer, theme: Theme,
             svg.text(x + p(36), y + p(26), fmt.with_unit(item.get("templow"), "°", 0, lang),
                      small)
             rain = fmt.to_float(item.get("precipitation"))
-            svg.text(x + p(6), y + p(42), f"{fmt.number(rain, 1, lang)} mm" if rain else
+            rain_unit = unit_of(snap, "precipitation")
+            svg.text(x + p(6), y + p(42),
+                     f"{fmt.number(rain, decimals(rain_unit, 1), lang)} {rain_unit}" if rain else
                      i18n.t(lang, "weather.dry_day"), small)
             y += p(50)
         svg.line(x + p(4), y, x + cw - p(4), y, 1, dash="1 2")

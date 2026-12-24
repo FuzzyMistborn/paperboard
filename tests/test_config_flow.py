@@ -5,7 +5,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.paperboard.const import CONF_BASE_URL, CONF_REFRESH_RATE, DOMAIN
+from custom_components.paperboard.const import (
+    CONF_BASE_URL,
+    CONF_REFRESH_RATE,
+    CONF_UNIT_SYSTEM,
+    DOMAIN,
+)
 
 
 async def test_user_flow_creates_hub(hass: HomeAssistant) -> None:
@@ -15,7 +20,18 @@ async def test_user_flow_creates_hub(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_BASE_URL: "http://10.0.0.5:8123/", CONF_REFRESH_RATE: 600})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["options"] == {CONF_BASE_URL: "http://10.0.0.5:8123", CONF_REFRESH_RATE: 600}
+    assert result["options"] == {CONF_BASE_URL: "http://10.0.0.5:8123", CONF_REFRESH_RATE: 600,
+                                 CONF_UNIT_SYSTEM: "auto"}
+
+
+async def test_user_flow_saves_unit_system(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_BASE_URL: "", CONF_REFRESH_RATE: 600,
+                            CONF_UNIT_SYSTEM: "imperial"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"][CONF_UNIT_SYSTEM] == "imperial"
 
 
 async def test_single_instance(hass: HomeAssistant) -> None:

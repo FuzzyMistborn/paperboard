@@ -21,8 +21,9 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dis
 from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.template import Template
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_system import METRIC_SYSTEM
 
-from . import i18n
+from . import i18n, units
 from .compose import collect_notes
 from .const import SIGNAL_CHECKIN, SIGNAL_FRAME
 from .fmt import to_float
@@ -188,13 +189,16 @@ class ScreenRenderer:
         if self.screen.stale and self.screen.frame_time is not None:
             stale = dt_util.as_local(self.screen.frame_time).strftime("%H:%M")
         volts = to_float(self.screen.telemetry.get("Battery-Voltage"))
+        roles = dict(self.hub.roles) if self.hub is not None else {}
+        forecasts = {k: list(v) for k, v in self.hub.forecasts.forecasts.items()} \
+            if self.hub is not None and self.hub.forecasts is not None else {}
+        system = units.resolve(self.hub.unit_system if self.hub is not None else units.AUTO,
+                               self.hass.config.units is METRIC_SYSTEM)
         return Snapshot(now=dt_util.now(), width=self.profile.width, height=self.profile.height,
                         screen_name=self.screen.name, states=states, stale_since=stale,
                         battery=battery_percent(volts) if volts is not None else None,
                         lang=i18n.resolve(self.hass.config.language),
-                        roles=dict(self.hub.roles) if self.hub is not None else {},
-                        forecasts={k: list(v) for k, v in self.hub.forecasts.forecasts.items()}
-                        if self.hub is not None and self.hub.forecasts is not None else {},
+                        roles=roles, forecasts=forecasts, unit_system=system,
                         prices=PriceSnapshot.of(self.hub.prices.series())
                         if self.hub is not None and self.hub.prices is not None else None,
                         solar=self.hub.solar.snapshot()
