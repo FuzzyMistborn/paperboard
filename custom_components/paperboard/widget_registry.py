@@ -401,14 +401,14 @@ def _now_grid(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict)
             cells.append((i18n.t(lang, "now_grid.rain_today"),
                           fmt.with_unit(role_value(snap, "rain_today")[0],
                                         _rain_today_unit(snap),
-                                    decimals(_rain_today_unit(snap), 1), lang)))
+                                        decimals(_rain_today_unit(snap), 1), lang)))
         elif key == "tomorrow_07" and (item := _hourly_at(snap, target)) is not None:
             cells.append((i18n.t(lang, "now_grid.tomorrow_07"),
                           fmt.with_unit(item.get("temperature"), "°", 1, lang)))
     if temp is None and not cells:
         return False
     p = t.px
-    hero = t.numeral("xxl")
+    hero = t.numeral(o.get("hero", "xxl"))
     hero_w = m.width("−00,0°", hero) + p(12)
     svg.text(r.x, r.y + p(12), i18n.t(lang, "now.now"), t.text("xs", bold=True))
     svg.text(r.x - p(2), r.y + p(18) + hero.size * 0.9, fmt.with_unit(temp, "°", 1, lang), hero)
@@ -417,14 +417,19 @@ def _now_grid(svg: Svg, r: Rect, snap: Snapshot, m: Measurer, t: Theme, o: dict)
     if cond:
         svg.text(r.x, r.y + r.h - p(4), cond, t.text("s"))
     svg.line(r.x + hero_w, r.y + p(4), r.x + hero_w, r.y + r.h - p(4), 1)
-    cols = 4
+    cols = max(1, int(o.get("cols", 4)))
+    # Text sizes are theme names: "label" for the caption, "value" for the number (it steps
+    # down to "s" when a value does not fit its cell).
+    lstyle = t.text(o.get("label", "xs"), bold=True)
+    vwant = t.text(o.get("value", "m"), bold=True)
+    vsmall = t.text("s", bold=True)
     gx, gw = r.x + hero_w + p(12), r.w - hero_w - p(12)
     cw, rh = gw / cols, (r.h - p(4)) / max(1, -(-len(cells) // cols))
     for i, (label, value) in enumerate(cells):
         cx, cy = gx + (i % cols) * cw, r.y + (i // cols) * rh
-        svg.text(cx, cy + p(14), m.truncate(label.upper(), t.text("xs", bold=True), cw - p(6)),
-                 t.text("xs", bold=True))
-        vstyle = t.text("m", bold=True) if m.fits(value, t.text("m", bold=True), cw - p(6)) \
-            else t.text("s", bold=True)
-        svg.text(cx, cy + p(34), m.truncate(value, vstyle, cw - p(6)), vstyle)
+        label_y = cy + p(2) + lstyle.size
+        svg.text(cx, label_y, m.truncate(label.upper(), lstyle, cw - p(6)), lstyle)
+        vstyle = vwant if m.fits(value, vwant, cw - p(6)) else vsmall
+        svg.text(cx, label_y + vstyle.size - p(1) if vstyle is vwant else label_y + p(20),
+                 m.truncate(value, vstyle, cw - p(6)), vstyle)
     return True

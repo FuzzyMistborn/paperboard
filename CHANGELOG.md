@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format follows
   rain and pressure are converted from whatever unit the weather entity and the role sensors
   report, so mixed sources work. A value in a unit paperboard doesn't know is shown as reported.
 
+- `now_grid` options `cols`, `label`, `value` and `hero` set the number of columns and the text
+  sizes of the grid next to the big temperature. The defaults match the old look; see
+  `docs/examples/almanac_large.yaml` for a larger-text variant.
+
 ### Changed
 - Wind and rain are no longer hard-coded to m/s and mm: the unit label follows the Units option.
   The default (*Automatic*) behaves as before on a metric Home Assistant.

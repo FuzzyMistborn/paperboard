@@ -1,0 +1,24 @@
+# Almanackan with larger text in the 'now' grid: a taller top row, three columns, bigger
+# labels. Copy to /config/paperboard/almanac_large.yaml, then pick it in the screen's settings.
+
+name: almanac_large
+title: Almanac (large text)
+grid:
+  columns: [250, fr]
+  rows: [156, fr, 70, 76]
+  rules: 2
+  padding: [6, 14]
+  areas:
+    - date  now
+    - week  week
+    - hours hours
+    - sky   bottom
+widgets:
+  - {type: date, area: date}
+  - type: now_grid
+    area: now
+    options: {rows: [feels_like, humidity, wind, pressure, rain_today, tomorrow_07, indoor], cols: 3, label: s, value: m}
+  - {type: week, area: week, options: {days: 6}}
+  - {type: hourly_strip, area: hours, options: {hours: 12}}
+  - {type: sun_moon, area: sky, options: {show: sun}}
+  - {type: energy, area: bottom, options: {rows: [price_now, solar_expected_today, battery], title: false}}

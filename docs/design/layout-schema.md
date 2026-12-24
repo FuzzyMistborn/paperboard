@@ -96,7 +96,7 @@ language for your own layouts (`title: {en: Weather, sv: Vädret}`, English as t
 | `tomorrow` | `weather` (hourly) | `hour: 7` |
 | `date` | `calendars[]` (flag) | `show_flag` |
 | `week` | `weather` (daily), `calendars[]` | `days: 6` |
-| `now_grid` | as `now` | `rows` (order kept; 07 puts `indoor` last) |
+| `now_grid` | as `now` | `rows` (order kept; 07 puts `indoor` last); `cols` (default 4); `label` and `value` text sizes (default `xs` and `m`; a value that does not fit steps down to `s`); `hero` size of the big temperature (default `xxl`) |
 
 ### Type scale (Sprint 02 T-03 implements it)
 
